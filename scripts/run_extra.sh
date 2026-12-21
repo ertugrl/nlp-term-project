@@ -6,6 +6,7 @@
 #   E5b mdeberta trained on all tracks pooled, evaluated on all tracks
 cd "${0:A:h}/.."
 export PYTORCH_ENABLE_MPS_FALLBACK=1 TOKENIZERS_PARALLELISM=false PYTHONPATH=src
+PY=${PY:-.venv/bin/python}  # e.g. PY=python on Colab
 XNLI_LR=$(python3 -c "
 import ast
 best=max((max(ast.literal_eval(l.split(' ',2)[2])), l.split()[1]) for l in open('results/hp_track1.txt') if l.startswith('mdeberta-xnli'))
@@ -17,7 +18,7 @@ run() {  # run_name, extra args...
   local name=$1; shift
   [[ -f results/runs/$name/train_log.json ]] && { echo "skip $name"; return; }
   echo "$(date +%H:%M) $name"
-  .venv/bin/python src/train.py --model microsoft/mdeberta-v3-base --lr 5e-5 --run_name $name "$@" > results/logs/$name.log 2>&1
+  $PY src/train.py --model microsoft/mdeberta-v3-base --lr 5e-5 --run_name $name "$@" > results/logs/$name.log 2>&1
   tail -1 results/logs/$name.log
 }
 for seed in 1 2 3; do

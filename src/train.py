@@ -4,7 +4,7 @@ Batches are built from whole reversal groups, so both directions of a pair alway
 With --cons_lambda > 0 a symmetric-KL term ties p(.|a,b) to Rev(p(.|b,a)) (E4); with 0 the
 objective is plain cross-entropy and the grouping has no effect on the loss.
 
-Model weights are not saved; log-probabilities for the held-out val slice and the dev split are
+Model weights are not saved unless --save_model is given; log-probabilities for the held-out val slice and the dev split are
 written to results/runs/<run_name>/ and all decoding/scoring happens offline (src/evaluate.py).
 """
 
@@ -21,7 +21,7 @@ import torch
 import torch.nn.functional as F
 from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_linear_schedule_with_warmup
 
-from dico.common import L2I, REV_PERM, RESULTS, TRACKS, decode, groups_of, load_rows, score, write_logp
+from dico.common import L2I, REV_PERM, RESULTS, ROOT, TRACKS, decode, groups_of, load_rows, score, write_logp
 
 
 def parse_args() -> argparse.Namespace:
@@ -42,6 +42,11 @@ def parse_args() -> argparse.Namespace:
         "--train_embeddings",
         action="store_true",
         help="also update the (250k-vocab) word embeddings; frozen by default to fit in 18GB unified memory",
+    )
+    p.add_argument(
+        "--save_model",
+        action="store_true",
+        help="also save the best-epoch model + tokenizer to models/<run_name>/ (~1.1 GB per run, gitignored)",
     )
     return p.parse_args()
 
@@ -174,6 +179,9 @@ def main() -> None:
             best_state = {k: v.detach().to("cpu", copy=True) for k, v in model.state_dict().items()}
 
     model.load_state_dict(best_state)
+    if args.save_model:
+        model.save_pretrained(ROOT / "models" / args.run_name)
+        tok.save_pretrained(ROOT / "models" / args.run_name)
     best_epoch = max(log, key=lambda e: e["val_mean_weighted_f1"])["epoch"]
     for t in sorted(set(eval_tracks) | set(args.train_tracks)):
         for split, part in [("train", "val"), ("dev", "all")]:

@@ -17,7 +17,7 @@ consistency loss, and cross-lingual transfer experiments.
 | `data/` | Official public train/dev CSVs (copied from the task repo) |
 | `third_party/dico-nli/evaluation_functions/` | Official scorer (GPL-3.0, see `LICENSE`, upstream commit in `UPSTREAM_COMMIT`) |
 | `src/dico/common.py` | Labels, reversal algebra, data loading, reverse lookup, decoders, official scoring |
-| `src/train.py` | Fine-tuning; writes per-instance log-probs to `results/runs/<run>/` (no weights saved) |
+| `src/train.py` | Fine-tuning; writes per-instance log-probs to `results/runs/<run>/` (weights only with `--save_model`) |
 | `src/evaluate.py` | Decodes saved log-probs (`indep` / `joint` / `struct`), scores, seed-ensembles |
 | `src/baselines.py` | Majority / random / constant-EQ / structure-only baselines |
 | `src/analysis.py` | Pair-level error decomposition, NEGATIVE_OTHER detection, per-language scores |
@@ -39,6 +39,43 @@ PYTHONPATH=src .venv/bin/python src/analysis.py
 
 Runs on an Apple M3 Pro (MPS, 18 GB): ~3.5 min per monolingual run, ~10 min per mixed-track run.
 Word embeddings are frozen by default to fit in memory (`--train_embeddings` to unfreeze).
+
+## Model weights and training on another machine
+
+- **No fine-tuned weights are in the repo, and none are needed.** Training starts from the public
+  pretrained checkpoints, which `train.py` downloads from Hugging Face on first use
+  (`FacebookAI/xlm-roberta-base`, `microsoft/mdeberta-v3-base`,
+  `MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7`). Every reported number is
+  recomputed from the per-instance log-probs in `results/runs/<run>/logp_*.csv`, which are in the
+  repo. Each fine-tuned model is ~1.1 GB, more than GitHub's 100 MB file limit.
+- To keep a new run's weights, add `--save_model`. The best-epoch model and tokenizer go to
+  `models/<run_name>/`, which is gitignored. Load them with
+  `AutoModelForSequenceClassification.from_pretrained("models/<run_name>")`.
+- The device is picked automatically: MPS, then CUDA, then CPU. On Linux or Colab with a GPU:
+
+  ```bash
+  git clone https://github.com/ertugrl/nlp-term-project.git && cd nlp-term-project
+  pip install -r requirements.txt
+  export PYTHONPATH=src TOKENIZERS_PARALLELISM=false
+  python src/sanity_check.py
+  python src/train.py --model MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7 \
+    --train_tracks track1 --run_name new-xnli_track1_s1 --seed 1 --epochs 10 --lr 5e-5 --save_model
+  python src/evaluate.py && python src/make_tables.py
+  ```
+
+- The `scripts/*.sh` drivers need zsh (`apt-get install -y zsh`); set `PY=python` to use the system
+  interpreter instead of `.venv`.
+- The drivers skip any run that already has `results/runs/<run>/train_log.json`. After cloning, every
+  reported run is therefore skipped, so give new experiments new run names. Name a run
+  `<config>_s<seed>` and `evaluate.py` also builds its seed ensemble. git and `evaluate.py` both
+  ignore runs whose name starts with `_`, which makes such names useful for quick tests.
+- Keep the defaults (frozen embeddings, `--bs 32`, `--max_len 64`) so new runs stay comparable with
+  the reported ones. On other hardware, scores will differ slightly from ours because of GPU
+  non-determinism.
+- Known issue, kept for comparability: `steps_per_epoch` is computed as `ceil(len(fit)/bs)`.
+  Group-aware batching produces 1–2% more batches than that, so the linear LR schedule reaches 0
+  slightly before training ends. Every reported run has this. Fix it only if you also rerun the
+  baselines you compare against.
 
 ## Protocol
 
