@@ -10,6 +10,9 @@ construction. The reverse `(b,a)` of each instance is found from the phrases and
 only (no `pair_id`); instances without one are decoded independently. Also: a symmetric-KL
 consistency loss, and cross-lingual transfer experiments.
 
+**Project history, decisions, training details and the plan for the final report (in Turkish):**
+[`HANDOFF.md`](HANDOFF.md).
+
 ## Layout
 
 | Path | Content |
@@ -37,7 +40,7 @@ PYTHONPATH=src .venv/bin/python src/evaluate.py && PYTHONPATH=src .venv/bin/pyth
 PYTHONPATH=src .venv/bin/python src/analysis.py
 ```
 
-Runs on an Apple M3 Pro (MPS, 18 GB): ~3.5 min per monolingual run, ~10 min per mixed-track run.
+Runs on an Apple M3 Pro (MPS, 18 GB): 3.5–6 min per monolingual run, 9–13 min per mixed-track run, ~19 min per pooled run.
 Word embeddings are frozen by default to fit in memory (`--train_embeddings` to unfreeze).
 
 ## Model weights and training on another machine
