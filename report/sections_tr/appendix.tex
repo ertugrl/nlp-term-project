@@ -1,26 +1,44 @@
-\section{Tohumlar Arası Değişkenlik}
+\section{v2 Çok Mimarili Sonuçlar ve $\lambda$ Taraması}
+\label{app:v2}
+
+Ara v2 yeniden kurulumuyla (58 koşu, tek tabakalı doğrulama dilimi, 17 checkpoint \emph{encoder\_uniform} topluluğu) süreklilik için Tablo~\ref{tab:v2_main} tüm v2 ailelerini ve Tablo~\ref{tab:v2_lambda} eski \texttt{md5} dilimindeki tutarlılık kaybı ağırlığı ($\lambda$) taramasını korur.
+
+\input{tables_tr/v2_main}
+\input{tables_tr/v2_lambda}
+
+\section{Ara Rapor Tabanları ve Tohum Başına Değişkenlik}
 \label{app:std}
 
-Tablo~\ref{tab:std}, Tablo~\ref{tab:main}'deki her öğrenen sistem için üç tohum üzerinden ortalama $\pm$ örneklem standart sapmasını verir. mDeBERTa varyantlarında standart sapma en fazla 2.9 puandır (medyan yaklaşık 1.2); bu, ortak çözümlemenin ortalama HardCons kazancının ($+3.0$) altındadır. XLM-R çok daha kararsızdır (20 puana kadar); bunun başlıca nedeni çöken İspanyolca tohumudur.
+Tablo~\ref{tab:main} eski 54 koşuluk \texttt{md5} sonuçlarını, Tablo~\ref{tab:errors} eski hata ayrıştırmasını ve Tablo~\ref{tab:std} üç tohum üzerinden ortalama $\pm$ örneklem standart sapmasını korur.
 
+\input{tables_tr/main}
+\input{tables_tr/errors}
 \input{tables_tr/std}
 
-\section{Diller Arası Aktarımın Tüm Sonuçları}
+\section{Tam Diller Arası Aktarım Sonuçları}
 \label{app:transfer}
 
-Tablo~\ref{tab:transfer_full}, Tablo~\ref{tab:transfer}'ü SoftCons, ayrı çözümleme ve standart sapmalarla genişletir. Ortak çözümleme HardCons'u her eğitim ayarında ve her track'te artırır; en büyük artış sıfır-örnek ayarındadır.
+Tablo~\ref{tab:transfer} ve Tablo~\ref{tab:transfer_full} eski diller arası aktarım çalışmasını korur.
 
+\input{tables_tr/transfer}
 \input{tables_tr/transfer_full}
 
-\section{Hiperparametreler ve Uygulama}
+\section{Tüm Track'lerde Nitel Hata Analizi}
+\label{app:qual}
+
+Tablo~\ref{tab:v2_qual}, v2 çok mimarili kodlayıcı topluluğunun (\emph{encoder\_uniform}) EN, ES, EU ve Karma track'lerdeki temsili dev hatalarını ve \emph{self-swap}'ın çözdüğü tutarsızlıkları özetler.
+
+\input{tables_tr/v2_qual}
+
+\section{Hiperparametreler, Ön Testler ve Tekrarlanabilirlik}
 \label{app:hparams}
 
-\begin{itemize}\itemsep0pt
-\item Modeller (Hugging Face): \texttt{FacebookAI/xlm-roberta-base}, \texttt{microsoft/mdeberta-v3-base} ve \texttt{MoritzLaurer/mDeBERTa-v3-base-xnli-}\allowbreak\texttt{multilingual-nli-2mil7}.
-\item Öğrenme oranı (EN doğrulama diliminde $\{2,5\}\cdot10^{-5}$ arasından seçildi): XLM-R $2\cdot10^{-5}$, mDeBERTa $5\cdot10^{-5}$, mDeBERTa-NLI $5\cdot10^{-5}$.
-\item Epoch: en fazla 10 (tek dilli, yalnız EN) ya da 4 (karma, birleşik); en iyi epoch, ayrı çözümlemeyle doğrulama ağırlıklı F1'ine göre seçilir.
-\item Optimizasyon: AdamW, 32'lik yığın (bir çiftin iki yönü her zaman aynı yığında), \%10 doğrusal ısınma ve ardından doğrusal azalma, 0.01 ağırlık azaltımı, 1.0 gradyan kırpma, en fazla 64 token. Kelime gömmeleri dondurulmuştur (250 bin tokenlik sözlükler).
-\item Tutarlılık kaybı ağırlığı $\lambda=1$ (ayarlanmadı).
-\item Tohumlar 1, 2, 3; tohum toplulukları tahmin edilen olasılıkların ortalamasını alır. Apple M3 Pro'da tek dilli koşu başına 3.5--6 dakika.
-\item Doğrulama dilimi: \texttt{pair\_id}'nin MD5 özeti en düşük \%10'a düşen kaynak çiftler (1{,}760 eğitim kaynak çiftinden 175'i).
+\begin{itemize}\itemsep0pt\raggedright
+\item \textbf{Donanım ve yazılım:} NVIDIA RTX~5060 (8\,GB VRAM, \texttt{sm\_120}), Python~3.11.18, PyTorch~2.8.0+cu128, \texttt{transformers~4.48.3}, \texttt{peft~0.22.0}, \texttt{accelerate~1.16.0}, \texttt{bitsandbytes~0.51.0}, \texttt{scipy~1.17.1}, \texttt{scikit-learn~1.5.2}. Tüm önbellek ve ağırlıklar \texttt{D:\textbackslash SemEval\textbackslash} altındadır.
+\item \textbf{Hassasiyet düzeltmesi:} Nicemlenmemiş kodlayıcılarda \texttt{fp32} ana ağırlık + \texttt{bf16} autocast kullanıldı (AdamW yuvarlanma hatası önlendi); kayıtlı checkpoint'ler \texttt{bf16} safetensors biçimindedir.
+\item \textbf{v3 EN-pivot önbelleği:} \texttt{facebook/nllb-200-distilled-1.3B} (\texttt{bs=16, num\_beams=4}) ile 7.045 benzersiz ES/EU$\to$EN ifadesi \texttt{results/mt\_cache/nllb\_to\_en.json} dosyasına önbelleklendi (\%100 train ve dev kapsaması; \%45.8 sonda nokta gözlemi).
+\item \textbf{v3 kodlayıcı eğitimi (Stage~V3-1 + V3-2):} 5 tabakalı \texttt{pair\_id} katı, \texttt{aug\_neg\_weight=0.35}, 1 epoch ısınmalı JS tutarlılık kaybı, yardımcı başlık ağırlığı 0.15, etiket yumuşatma 0.05, LLRD, \emph{indep} kat doğrulamasında $\frac{1}{2}(\text{F1}+\text{HardCons})$ seçimi. EN-pivot büyük kodlayıcılar yalnız Track~1--3'te; \textsc{XLM-R-large} (6.16\,GB) ve \textsc{BGE-M3} (6.30\,GB) kat başına 3 epoch eğitildi.
+\item \textbf{v3 QLoRA \textsc{Qwen2.5-3B-Instruct}:} 4-bit NF4, sonraki-token \texttt{\{A,B,C,D\}} LM-head logitleri, \texttt{enable\_input\_require\_grads()}, tüm katlarda \texttt{lora\_delta} $\approx 0.34$--$0.35$ doğrulaması, \texttt{ep=1}, \texttt{lr=2e-4}, \texttt{micro\_bs=8}, \texttt{max\_len=192}, tepe VRAM 4.02--4.04\,GB. Yerel Track~1--3 (\texttt{eval\_bs=32}); EN-pivot 4 track (\texttt{eval\_bs=16}, WDDM sayfalama önlendi).
+\item \textbf{Koşu özeti:} v2: 58/58 OK (Stage~A: 154.3\,dk; Stage~B: 281.9\,dk). v3: 50/50 OK (Stage~V3-1: 30/30, 674.1\,dk; Stage~V3-2: 20/20, son geçiş 195.5\,dk). \textsc{Latxa-8B} ve \textsc{Qwen2.5-7B} atlandı ($\sim$9.0\,GB $> 7.3$\,GB VRAM sınırı).
+\item \textbf{Gönderim hattı:} \texttt{src/predict\_submission\_v3.py} yalnız \texttt{instance\_id,\allowbreak text1\_lang,\allowbreak text2\_lang,\allowbreak text1,\allowbreak text2} okur, örnek başına NLLB önbelleği kullanır, 50 checkpoint'i sırayla çalıştırır, \emph{v3\_oof\_meta\_sym} uygular, resmi \texttt{validation.py} kontrolünü geçer ve \texttt{--phase final} için \texttt{description.txt} içeren düz CodaBench ZIP üretir. Her iki dev ZIP'i (\texttt{submission\_v3\_dev\_indep.zip} ve \texttt{submission\_v3\_dev\_selfswap.zip}) 50 checkpoint üzerinde \%99.88 (\emph{indep}) ve \%99.85 (\emph{self-swap}) satır eşleşmesiyle resmi doğrulamayı geçmiştir (kalan farklar yalnızca \texttt{bf16}/4-bit batch boyutu eşitlik sınırlarıdır).
 \end{itemize}

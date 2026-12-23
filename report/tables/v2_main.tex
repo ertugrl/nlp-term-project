@@ -1,0 +1,50 @@
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccccccccc}
+\toprule
+ & \multicolumn{3}{c}{EN} & \multicolumn{3}{c}{ES} & \multicolumn{3}{c}{EU} & \multicolumn{3}{c}{Mixed} & \multicolumn{3}{c}{Average} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10} \cmidrule(lr){11-13} \cmidrule(lr){14-16}
+System & F1 & Soft & Hard & F1 & Soft & Hard & F1 & Soft & Hard & F1 & Soft & Hard & F1 & Soft & Hard \\
+\midrule
+Qwen2.5-3B (0-shot, indep) & 26.2 & 23.8 & 5.4 & 26.4 & 21.7 & 7.2 & 24.3 & 7.2 & 4.3 & 19.2 & 3.2 & 1.4 & 24.0 & 14.0 & 4.6 \\
+Qwen2.5-3B (0-shot, self-swap) & 26.5 & 78.0 & 22.4 & 25.5 & 76.5 & 20.2 & 37.8 & 64.6 & 33.2 & 23.6 & 39.7 & 15.7 & 28.3 & 64.7 & 22.9 \\
+\midrule
+mDeBERTa-NLI 3s ens. (indep) & 83.7 & 89.9 & 86.6 & 78.8 & 87.4 & 80.5 & 76.4 & 82.7 & 77.3 & 76.0 & 83.9 & 76.6 & 78.7 & 86.0 & 80.2 \\
+\textit{mDeBERTa-NLI 3s ens. (joint$^{\ddagger}$)} & 84.3 & 94.9 & 89.9 & 78.9 & 91.3 & 82.7 & 76.2 & 85.9 & 79.1 & 75.9 & 88.9 & 79.5 & 78.9 & 90.3 & 82.8 \\
+\midrule
+mDeBERTa-NLI pooled (3s) (indep) & 81.4 & 87.7 & 83.4 & 79.3 & 87.4 & 80.9 & 76.8 & 87.4 & 79.1 & 75.3 & 85.9 & 76.8 & 78.2 & 87.1 & 80.0 \\
+\quad + self-swap & 81.5 & 91.0 & 85.6 & 78.0 & 92.1 & 83.0 & 77.0 & 91.3 & 81.2 & 75.5 & 91.5 & 79.9 & 78.0 & 91.5 & 82.4 \\
+mDeBERTa-NLI pooled+enh (3s) (indep) & 82.6 & 86.6 & 83.4 & 80.1 & 86.6 & 80.9 & 78.3 & 84.8 & 78.7 & 75.6 & 82.1 & 74.6 & 79.2 & 85.1 & 79.4 \\
+\quad + self-swap & 82.6 & 90.3 & 85.2 & 79.4 & 92.1 & 83.0 & 78.2 & 88.4 & 81.2 & 75.8 & 87.5 & 77.7 & 79.0 & 89.6 & 81.8 \\
+mDeBERTa-NLI in-track+enh (3s) (indep) & 84.1 & 88.8 & 84.5 & 79.1 & 87.0 & 79.8 & 75.5 & 83.4 & 75.5 & 75.5 & 85.0 & 76.3 & 78.5 & 86.1 & 79.0 \\
+\quad + self-swap & 84.1 & 92.1 & 86.3 & 80.3 & 92.4 & 83.8 & 75.7 & 88.8 & 78.7 & 75.3 & 88.7 & 78.2 & 78.9 & 90.5 & 81.7 \\
+DeBERTa-v3-large-NLI (3s, EN) (indep) & 83.6 & 87.7 & 83.0 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+\quad + self-swap & 83.4 & 92.8 & 85.6 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+BETO-ES-XNLI (3s, ES) (indep) & -- & -- & -- & 72.9 & 79.4 & 70.0 & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+\quad + self-swap & -- & -- & -- & 74.8 & 89.5 & 76.2 & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+RoBERTa-eus-large (3s, EU) (indep) & -- & -- & -- & -- & -- & -- & 76.8 & 83.0 & 74.7 & -- & -- & -- & -- & -- & -- \\
+\quad + self-swap & -- & -- & -- & -- & -- & -- & 78.3 & 89.2 & 79.8 & -- & -- & -- & -- & -- & -- \\
+\midrule
+BGE-reranker-v2-m3 pooled (3s) (indep) & 80.3 & 87.4 & 81.2 & 77.6 & 86.3 & 78.0 & 75.8 & 80.9 & 74.0 & 75.2 & 83.8 & 75.2 & 77.2 & 84.6 & 77.1 \\
+\quad + self-swap & 81.6 & 91.3 & 84.1 & 77.9 & 90.6 & 80.5 & 75.5 & 87.0 & 77.6 & 75.7 & 87.9 & 78.2 & 77.7 & 89.2 & 80.1 \\
+XLM-R-large-XNLI pooled (2s) (indep) & 82.0 & 85.9 & 82.3 & 78.5 & 89.9 & 81.6 & 76.2 & 86.6 & 79.1 & 75.2 & 85.0 & 76.9 & 78.0 & 86.9 & 80.0 \\
+\quad + self-swap & 83.3 & 93.5 & 87.4 & 79.9 & \textbf{94.6} & 84.8 & 76.2 & \textbf{91.7} & 81.6 & 75.3 & 91.5 & 80.6 & 78.7 & 92.8 & 83.6 \\
+Qwen2.5-3B QLoRA pooled (1s) (indep) & 57.5 & 49.1 & 43.0 & 58.8 & 52.7 & 45.8 & 44.4 & 45.8 & 32.5 & 51.4 & 45.8 & 36.7 & 53.0 & 48.4 & 39.5 \\
+\quad + self-swap & 62.6 & 83.4 & 66.1 & 63.5 & 87.0 & 69.7 & 48.0 & 88.1 & 55.2 & 57.3 & 84.7 & 61.8 & 57.8 & 85.8 & 63.2 \\
+\midrule
+\midrule
+Multi-arch. enc. ens. (uni.) (indep) & 84.0 & 91.0 & 86.3 & 80.5 & 89.5 & 82.7 & 78.3 & 85.9 & 79.4 & 76.8 & 85.1 & 77.5 & 79.9 & 87.9 & 81.5 \\
+\quad + self-swap & 83.7 & 92.1 & 86.6 & \textbf{81.2} & 92.8 & 84.8 & \textbf{79.3} & 89.5 & 82.3 & 76.8 & 89.1 & 79.8 & 80.3 & 90.9 & 83.4 \\
+\midrule
+All-arch. ens. (+Qwen, uni.) (indep) & \textbf{84.8} & 89.5 & 86.3 & 81.1 & 89.5 & 83.8 & 78.6 & 87.0 & 80.5 & 77.0 & 85.6 & 77.9 & \textbf{80.4} & 87.9 & 82.1 \\
+\quad + self-swap & 83.7 & 92.1 & 87.0 & 81.0 & 92.8 & \textbf{85.2} & 79.1 & 89.5 & 82.3 & \textbf{77.3} & 89.5 & 80.4 & 80.3 & 91.0 & 83.7 \\
+\midrule
+Multi-arch. cal. ens. (val-opt.) (indep) & 83.2 & 92.4 & 86.3 & 78.8 & 91.3 & 83.4 & 78.2 & 86.3 & 79.8 & 77.0 & 89.8 & 80.8 & 79.3 & 90.0 & 82.6 \\
+\quad + self-swap & 84.5 & \textbf{94.9} & \textbf{88.8} & 79.4 & 93.9 & 84.8 & 78.8 & 91.3 & \textbf{83.4} & 77.2 & \textbf{94.0} & \textbf{83.5} & 80.0 & \textbf{93.5} & \textbf{85.1} \\
+\bottomrule
+\end{tabular}}
+\caption{Final dev results (\%, stratified val split for all v2 systems; legacy interim best shown for reference). \emph{indep}: strictly Rule-1 compliant single-pass inference. \emph{self-swap}: per-instance symmetric scoring (Issue~\#3 pending; removes O2 asymmetry). $^{\ddagger}$\emph{joint}: file-level text matching (disallowed under CodaBench Rule~1; analytical baseline only). Bold: best compliant/per-instance value per column.}
+\label{tab:v2_main}
+\end{table*}

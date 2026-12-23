@@ -1,26 +1,44 @@
-\section{Per-seed Variability}
+\section{v2 Multi-Architecture Results and $\lambda$ Ablation}
+\label{app:v2}
+
+For continuity with our intermediate v2 rebuild (58 runs, single stratified validation slice, 17-checkpoint \emph{encoder\_uniform} ensemble), Table~\ref{tab:v2_main} reports all v2 families and Table~\ref{tab:v2_lambda} reports the consistency-loss weight ($\lambda$) ablation on the legacy \texttt{md5} split.
+
+\input{tables/v2_main}
+\input{tables/v2_lambda}
+
+\section{Interim Study Baselines and Per-seed Variability}
 \label{app:std}
 
-Table~\ref{tab:std} reports mean $\pm$ sample standard deviation over the three seeds for every learned system of Table~\ref{tab:main}. For the mDeBERTa variants the standard deviation is at most 2.9 points (median about 1.2), below the average HardCons gain of joint decoding ($+3.0$). XLM-R is far less stable (up to 20 points), mainly because of the collapsed Spanish seed.
+Table~\ref{tab:main} preserves the legacy 54-run \texttt{md5}-split results, Table~\ref{tab:errors} reports pair-level error decomposition of legacy encoders, and Table~\ref{tab:std} reports mean $\pm$ sample standard deviation over three seeds.
 
+\input{tables/main}
+\input{tables/errors}
 \input{tables/std}
 
 \section{Full Cross-lingual Transfer Results}
 \label{app:transfer}
 
-Table~\ref{tab:transfer_full} extends Table~\ref{tab:transfer} with SoftCons, independent decoding and standard deviations. Joint decoding raises HardCons in every training setting and track, most of all in the zero-shot setting.
+Table~\ref{tab:transfer} and Table~\ref{tab:transfer_full} preserve the legacy cross-lingual transfer study (in-track vs.\ EN-only zero-shot vs.\ pooled \textsc{mDeBERTa}).
 
+\input{tables/transfer}
 \input{tables/transfer_full}
 
-\section{Hyperparameters and Implementation}
+\section{Qualitative Error Analysis Across All Tracks}
+\label{app:qual}
+
+Table~\ref{tab:v2_qual} shows representative dev errors of our v2 multi-architecture encoder ensemble (\emph{encoder\_uniform}) across EN, ES, EU, and Mixed tracks, illustrating how \emph{self-swap} resolves directional inconsistencies and highlighting the remaining \NO and \EQ$\leftrightarrow$Ent.\ bottlenecks.
+
+\input{tables/v2_qual}
+
+\section{Hyperparameters, Smoke Tests and Reproducibility}
 \label{app:hparams}
 
-\begin{itemize}\itemsep0pt
-\item Checkpoints (Hugging Face): \texttt{FacebookAI/xlm-roberta-base}, \texttt{microsoft/mdeberta-v3-base} and \texttt{MoritzLaurer/mDeBERTa-v3-base-xnli-}\allowbreak\texttt{multilingual-nli-2mil7}.
-\item Learning rate (selected on the EN validation slice from $\{2,5\}\cdot10^{-5}$): XLM-R $2\cdot10^{-5}$, mDeBERTa $5\cdot10^{-5}$, mDeBERTa-NLI $5\cdot10^{-5}$.
-\item Epochs: up to 10 (monolingual, EN-only) or 4 (mixed, pooled); best epoch by validation weighted F1 with independent decoding.
-\item Optimisation: AdamW, batch size 32 (both directions of a pair always in the same batch), 10\% linear warm-up then linear decay, weight decay 0.01, gradient clipping 1.0, maximum length 64 tokens. Word embeddings are frozen (250k-token vocabularies).
-\item Consistency loss weight $\lambda=1$ (not tuned).
-\item Seeds 1, 2, 3; seed ensembles average the predicted probabilities. Runtime on an Apple M3 Pro: 3.5--6 minutes per monolingual run.
-\item Validation slice: Source pairs whose MD5 hash of \texttt{pair\_id} falls in the lowest 10\% (175 of 1{,}760 training source pairs).
+\begin{itemize}\itemsep0pt\raggedright
+\item \textbf{Hardware \& stack:} NVIDIA RTX~5060 (8\,GB VRAM, \texttt{sm\_120}), Python~3.11.18, PyTorch~2.8.0+cu128, \texttt{transformers~4.48.3}, \texttt{peft~0.22.0}, \texttt{accelerate~1.16.0}, \texttt{bitsandbytes~0.51.0}, \texttt{scipy~1.17.1}, \texttt{scikit-learn~1.5.2}. All caches and weights reside on \texttt{D:\textbackslash SemEval\textbackslash}.
+\item \textbf{Precision fix:} Non-quantized encoders use \texttt{fp32} master weights with \texttt{bf16} autocast (preventing \texttt{bf16} AdamW underflow at $\text{lr}\sim 10^{-5}$); saved checkpoints store \texttt{bf16} safetensors.
+\item \textbf{v3 EN-pivot cache:} \texttt{facebook/nllb-200-distilled-1.3B} (\texttt{bs=16, num\_beams=4}) cached 7{,}045 unique ES/EU$\to$EN phrases in \texttt{results/mt\_cache/nllb\_to\_en.json} (100\% train and dev coverage; 45.8\% trailing period noted).
+\item \textbf{v3 encoder training (Stage~V3-1 + V3-2):} 5 stratified \texttt{pair\_id} folds, \texttt{aug\_neg\_weight=0.35}, JS consistency with 1-epoch warm-up, aux heads weight 0.15, label smoothing 0.05, LLRD, checkpoint selection by $\frac{1}{2}(\text{F1}+\text{HardCons})$ on \emph{indep} fold val. EN-pivot large encoders train on Tracks~1--3 only; \textsc{XLM-R-large} (6.16\,GB VRAM) and \textsc{BGE-M3} (6.30\,GB) train 3 epochs/fold.
+\item \textbf{v3 QLoRA \textsc{Qwen2.5-3B-Instruct}:} 4-bit NF4, next-token \texttt{\{A,B,C,D\}} LM-head logits, \texttt{enable\_input\_require\_grads()}, \texttt{lora\_delta} verified $\approx 0.34$--$0.35$, \texttt{ep=1}, \texttt{lr=2e-4}, \texttt{micro\_bs=8}, \texttt{max\_len=192}, peak VRAM 4.02--4.04\,GB. Native evaluated on Tracks~1--3 (\texttt{eval\_bs=32}); EN-pivot evaluated on all 4 tracks (\texttt{eval\_bs=16}, avoiding WDDM paging).
+\item \textbf{Run tally:} v2: 58/58 OK (Stage~A: 154.3\,min; Stage~B: 281.9\,min). v3: 50/50 OK (Stage~V3-1: 30/30 in 674.1\,min; Stage~V3-2: 20/20 in 195.5\,min final pass). \textsc{Latxa-8B} and \textsc{Qwen2.5-7B} skipped ($\sim$9.0\,GB $> 7.3$\,GB VRAM ceiling).
+\item \textbf{Submission pipeline:} \texttt{src/predict\_submission\_v3.py} reads only \texttt{instance\_id,\allowbreak text1\_lang,\allowbreak text2\_lang,\allowbreak text1,\allowbreak text2}, runs strictly per-instance NLLB caching, evaluates all 50 checkpoints sequentially, applies \emph{v3\_oof\_meta\_sym}, validates against official \texttt{validation.py}, and emits a flat CodaBench ZIP with \texttt{description.txt} for \texttt{--phase final}. Both dev ZIPs (\texttt{submission\_v3\_dev\_indep.zip} and \texttt{submission\_v3\_dev\_selfswap.zip}) passed official validation with 99.88\% (\emph{indep}) and 99.85\% (\emph{self-swap}) row-by-row identity across all 50 checkpoints (remaining diffs are borderline \texttt{bf16}/4-bit batch-size ties only).
 \end{itemize}

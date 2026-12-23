@@ -280,6 +280,364 @@ def std_table(models: list[tuple[str, str]] | None = None, caption: str = "cap_s
     return "\n".join(lines)
 
 
+def _tex_esc(s: str) -> str:
+    return s.replace("\\", "\\textbackslash{}").replace("&", "\\&").replace("%", "\\%").replace("_", "\\_").replace("#", "\\#").replace("$", "\\$")
+
+
+def v2_main_table(lang: str) -> str:
+    v2_path = RESULTS / "v2_summary.json"
+    if not v2_path.exists():
+        return "% v2_summary.json not found"
+    v2 = json.loads(v2_path.read_text(encoding="utf-8"))
+    fams = v2["families"]
+    ens_d = v2["ensembles"]
+    leg = v2["legacy_nli_ens"]
+    zs = v2["zeroshot_llm"]
+
+    def get_rec(src_dict, t, mode, m):
+        try:
+            return src_dict[t][mode][m]
+        except KeyError:
+            return None
+
+    rows_spec = []
+    if zs:
+        rows_spec.append(("Qwen2.5-3B (0-shot, indep)", lambda t, m: get_rec(zs["per_track"], t, "indep", m), False))
+        rows_spec.append(("Qwen2.5-3B (0-shot, self-swap)", lambda t, m: get_rec(zs["per_track"], t, "selfswap", m), False))
+    rows_spec.append(("mDeBERTa-NLI 3s ens. (indep)", lambda t, m: get_rec(leg["tracks"], t, "indep", m), False))
+    rows_spec.append(("\\textit{mDeBERTa-NLI 3s ens. (joint$^{\\ddagger}$)}", lambda t, m: get_rec(leg["tracks"], t, "joint", m), True))
+
+    fam_labels = [
+        ("mdeberta-xnli-pooled", "mDeBERTa-NLI pooled (3s)"),
+        ("mdeberta-xnli-pooled-enh", "mDeBERTa-NLI pooled+enh (3s)"),
+        ("mdeberta-xnli-enh", "mDeBERTa-NLI in-track+enh (3s)"),
+        ("deberta-large-nli", "DeBERTa-v3-large-NLI (3s, EN)"),
+        ("beto-es-xnli", "BETO-ES-XNLI (3s, ES)"),
+        ("roberta-eus-large", "RoBERTa-eus-large (3s, EU)"),
+        ("bge-m3-pooled", "BGE-reranker-v2-m3 pooled (3s)"),
+        ("xlmr-large-xnli-pooled", "XLM-R-large-XNLI pooled (2s)"),
+        ("qwen-pooled", "Qwen2.5-3B QLoRA pooled (1s)"),
+    ]
+    for fk, lbl in fam_labels:
+        if fk not in fams:
+            continue
+        rows_spec.append((f"{lbl} (indep)", lambda t, m, k=fk: fams[k]["tracks"].get(t, {}).get("dev", {}).get("indep", {}).get(m), False))
+        rows_spec.append((f"\\quad + self-swap", lambda t, m, k=fk: fams[k]["tracks"].get(t, {}).get("dev", {}).get("selfswap", {}).get(m), False))
+
+    for ek, lbl in [
+        ("encoder_uniform", "Multi-arch. enc. ens. (uni.)"),
+        ("uniform", "All-arch. ens. (+Qwen, uni.)"),
+        ("val_weighted_cal", "Multi-arch. cal. ens. (val-opt.)"),
+    ]:
+        if ek not in ens_d:
+            continue
+        rows_spec.append((f"{lbl} (indep)", lambda t, m, k=ek: ens_d[k]["tracks"].get(t, {}).get("indep", {}).get(m), False))
+        rows_spec.append(("\\quad + self-swap", lambda t, m, k=ek: ens_d[k]["tracks"].get(t, {}).get("selfswap", {}).get(m), False))
+
+    computed = []
+    skip = set()
+    for i, (name, fn, is_diag) in enumerate(rows_spec):
+        if is_diag:
+            skip.add(i)
+        computed.append((name, row_values(fn)))
+    computed = bold_best(computed, skip=skip)
+
+    cap = (
+        "Final dev results (\\%, stratified val split for all v2 systems; legacy interim best shown for reference). "
+        "\\emph{indep}: strictly Rule-1 compliant single-pass inference. "
+        "\\emph{self-swap}: per-instance symmetric scoring (Issue~\\#3 pending; removes O2 asymmetry). "
+        "$^{\\ddagger}$\\emph{joint}: file-level text matching (disallowed under CodaBench Rule~1; analytical baseline only). "
+        "Bold: best compliant/per-instance value per column."
+        if lang == "en"
+        else
+        "Final dev sonuçları (\\%, tüm v2 sistemleri tabakalı val dilimiyle; eski ara rapor en iyisi referans olarak verilmiştir). "
+        "\\emph{indep}: Kural~1'e tam uygun tek geçişli tahmin. "
+        "\\emph{self-swap}: örnek başına simetrik puanlama (Issue~\\#3 beklemede; O2 asimetrisini kaldırır). "
+        "$^{\\ddagger}$\\emph{joint}: dosya düzeyinde metin eşleştirme (CodaBench Kural~1'e aykırı; yalnız analitik taban). "
+        "Kalın: sütundaki en iyi kurala uygun / örnek başına değer."
+    )
+    lines = [
+        "\\begin{table*}[t]",
+        "\\centering\\small",
+        "\\setlength{\\tabcolsep}{3.5pt}",
+        "\\resizebox{\\textwidth}{!}{%",
+        "\\begin{tabular}{l" + "ccc" * (len(TRACKS) + 1) + "}",
+        "\\toprule",
+        " & " + " & ".join(f"\\multicolumn{{3}}{{c}}{{{n}}}" for n in track_names(with_avg=True)) + " \\\\",
+        " ".join(f"\\cmidrule(lr){{{2 + 3 * i}-{4 + 3 * i}}}" for i in range(len(TRACKS) + 1)),
+        S["system"] + " & " + " & ".join(["F1", "Soft", "Hard"] * (len(TRACKS) + 1)) + " \\\\",
+        "\\midrule",
+    ]
+    for i, (name, txt) in enumerate(computed):
+        if i in (2, 4, 22) or (i == 16):
+            lines.append("\\midrule")
+        if name.startswith("Multi-arch") or name.startswith("All-arch"):
+            lines.append("\\midrule")
+        lines.append(f"{name} & " + " & ".join(txt) + " \\\\")
+    lines += [
+        "\\bottomrule",
+        "\\end{tabular}}",
+        f"\\caption{{{cap}}}",
+        "\\label{tab:v2_main}",
+        "\\end{table*}",
+    ]
+    return "\n".join(lines)
+
+
+def v2_lambda_table(lang: str) -> str:
+    v2_path = RESULTS / "v2_summary.json"
+    if not v2_path.exists():
+        return "% v2_summary.json not found"
+    lam = json.loads(v2_path.read_text(encoding="utf-8"))["lambda_ablation"]
+    cap = (
+        "Consistency-loss weight ablation ($\\lambda$, symmetric KL, legacy \\texttt{md5} split, mDeBERTa mean over 3 seeds and 4 tracks on dev, \\%). "
+        "Moderate $\\lambda\\in\\{0.1,0.3\\}$ outperforms both $\\lambda=0$ and untuned $\\lambda=1$."
+        if lang == "en"
+        else
+        "Tutarlılık kaybı ağırlık taraması ($\\lambda$, simetrik KL, eski \\texttt{md5} dilimi, mDeBERTa 3 tohum ve 4 track dev ort., \\%). "
+        "Orta $\\lambda\\in\\{0.1,0.3\\}$ hem $\\lambda=0$'ı hem ayarsız $\\lambda=1$'i geçmektedir."
+    )
+    lines = [
+        "\\begin{table}[t]",
+        "\\centering\\small",
+        "\\setlength{\\tabcolsep}{3.5pt}",
+        "\\begin{tabular}{@{}lccc@{}}",
+        "\\toprule",
+        f"$\\lambda$ & {S['indep']} (F1/S/H) & self-swap (F1/S/H) & {S['joint']} (F1/S/H) \\\\",
+        "\\midrule",
+    ]
+    for k, lbl in [("lambda_0.0", "0.0"), ("lambda_0.1", "0.1"), ("lambda_0.3", "0.3"), ("lambda_1.0", "1.0")]:
+        if k not in lam:
+            continue
+        avg = lam[k]["avg"]
+        def fmt_m(m):
+            if m not in avg:
+                return "--"
+            a = avg[m]
+            return f"{100*a['weighted_f1']:.1f}/{100*a['soft_cons']:.1f}/{100*a['hard_cons']:.1f}"
+        lines.append(f"{lbl} & {fmt_m('indep')} & {fmt_m('selfswap')} & {fmt_m('joint')} \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}", f"\\caption{{{cap}}}", "\\label{tab:v2_lambda}", "\\end{table}"]
+    return "\n".join(lines)
+
+
+def v2_qual_table(lang: str) -> str:
+    v2_path = RESULTS / "v2_summary.json"
+    if not v2_path.exists():
+        return "% v2_summary.json not found"
+    qe = json.loads(v2_path.read_text(encoding="utf-8"))["qualitative_errors"]
+    short = {"EQUIVALENCE": "\\EQ", "FORWARD_ENTAILMENT": "\\FE", "BACKWARD_ENTAILMENT": "\\BE", "NEGATIVE_OTHER": "\\NO", "NEG": "\\NO"}
+    def sl(x):
+        return "/".join(short.get(p, p) for p in x.split("/"))
+    rows = []
+    for t, tname in [("track1", "EN"), ("track2", "ES"), ("track3", "EU"), ("track4", "Mix")]:
+        for cat, clbl in [("fixed_by_selfswap", "Fixed"), ("eq_vs_ent", "\\EQ$\\leftrightarrow$Ent."), ("rev_to_neg", "Rev.$\\to$\\NO"), ("neg_to_rev", "\\NO$\\to$Rev."), ("fwd_vs_bwd", "\\FE$\\leftrightarrow$\\BE")]:
+            items = qe.get(t, {}).get(cat, [])
+            if not items:
+                continue
+            it = items[0]
+            pair_txt = f"``{_tex_esc(it['a'][:36])}'' / ``{_tex_esc(it['b'][:36])}''"
+            pred_txt = sl(it["pred"]) if "pred" in it else f"{sl(it['indep'])} $\\to$ {sl(it['selfswap'])}"
+            rows.append((tname, it["langs"], clbl, pair_txt, f"{sl(it['gold'])} $\\to$ {pred_txt}"))
+    cap = (
+        "Representative dev errors of the final multi-architecture encoder ensemble (\\emph{encoder\\_uniform}) across EN, ES, EU and Mixed tracks "
+        "(\\emph{indep} $\\to$ \\emph{self-swap} for reversible pairs). Note the cross-lingually mirrored annotation quirk on ``Saudi Women'' / ``Saudis''."
+        if lang == "en"
+        else
+        "Son çok mimarili kodlayıcı topluluğunun (\\emph{encoder\\_uniform}) EN, ES, EU ve Karma track'lerdeki temsili dev hataları "
+        "(tersinir çiftler için \\emph{indep} $\\to$ \\emph{self-swap}). ``Saudi Women'' / ``Saudis'' örneğindeki diller arası etiketleme tutarsızlığına dikkat ediniz."
+    )
+    lines = [
+        "\\begin{table*}[t]",
+        "\\centering\\small",
+        "\\setlength{\\tabcolsep}{3pt}",
+        "\\resizebox{\\textwidth}{!}{%",
+        "\\begin{tabular}{@{}llllll@{}}",
+        "\\toprule",
+        "Track & Langs & Category & Phrase pair $(a,b)$ & Gold $\\to$ Pred. \\\\",
+        "\\midrule",
+    ]
+    prev_t = None
+    for tname, langs, clbl, pair_txt, gp in rows:
+        if prev_t is not None and tname != prev_t:
+            lines.append("\\midrule")
+        prev_t = tname
+        lines.append(f"{tname} & {langs} & {clbl} & {pair_txt} & {gp} \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}}", f"\\caption{{{cap}}}", "\\label{tab:v2_qual}", "\\end{table*}"]
+    return "\n".join(lines)
+
+
+def v3_main_table(lang: str) -> str:
+    v3_path = RESULTS / "v3_summary.json"
+    v2_path = RESULTS / "v2_summary.json"
+    if not v3_path.exists() or not v2_path.exists():
+        return "% v3_summary.json or v2_summary.json not found"
+    v3 = json.loads(v3_path.read_text(encoding="utf-8"))
+    v2 = json.loads(v2_path.read_text(encoding="utf-8"))
+    fams = v3["families"]
+    strats = v3["strategies"]
+    leg = v2["legacy_nli_ens"]
+    v2_enc = v2["ensembles"]["encoder_uniform"]
+
+    def get_rec(src_dict, t, mode, m):
+        try:
+            return src_dict[t][mode][m]
+        except KeyError:
+            return None
+
+    def fam_rec(fk, t, mode_key, m):
+        try:
+            return fams[fk]["tracks"][t][mode_key][m]
+        except KeyError:
+            return None
+
+    def st_rec(sk, t, mode_key, m):
+        try:
+            return strats[sk]["tracks"][t][mode_key][m]
+        except KeyError:
+            return None
+
+    rows_spec = []
+    rows_spec.append(("mDeBERTa-NLI 3s ens. (interim, indep)", lambda t, m: get_rec(leg["tracks"], t, "indep", m), False))
+    rows_spec.append(("\\textit{mDeBERTa-NLI 3s ens. (interim, joint$^{\\ddagger}$)}", lambda t, m: get_rec(leg["tracks"], t, "joint", m), True))
+    rows_spec.append(("v2 encoder\\_uniform (17 ckpt, indep)", lambda t, m: get_rec(v2_enc["tracks"], t, "indep", m), False))
+    rows_spec.append(("\\quad + self-swap", lambda t, m: get_rec(v2_enc["tracks"], t, "selfswap", m), False))
+
+    fam_labels = [
+        ("enpivot-deberta-large-nli", "EN-pivot DeBERTa-v3-large-NLI (5f)"),
+        ("enpivot-deberta-large-tasksource", "EN-pivot DeBERTa-v3-large-TS (5f)"),
+        ("enpivot-roberta-large-nli", "EN-pivot RoBERTa-large-NLI (5f)"),
+        ("mdeberta-xnli-pooled", "mDeBERTa-NLI pooled (5f)"),
+        ("mdeberta-tasksource-pooled", "mDeBERTa-Tasksource pooled (5f)"),
+        ("roberta-eus-large", "RoBERTa-eus-large (5f, EU)"),
+        ("xlmr-large-xnli-pooled", "XLM-R-large-XNLI pooled (5f)"),
+        ("bge-m3-pooled", "BGE-reranker-v2-m3 pooled (5f)"),
+        ("qwen-qlora-pooled", "Qwen2.5-3B QLoRA native (5f, T1--3)"),
+        ("enpivot-qwen-qlora", "EN-pivot Qwen2.5-3B QLoRA (5f)"),
+    ]
+    for fk, lbl in fam_labels:
+        if fk not in fams:
+            continue
+        rows_spec.append((f"{lbl} (indep)", lambda t, m, k=fk: fam_rec(k, t, "dev_indep", m), False))
+        rows_spec.append(("\\quad + self-swap", lambda t, m, k=fk: fam_rec(k, t, "dev_selfswap", m), False))
+
+    ens_specs = [
+        ("v3_uniform", "v3 uniform (50 ckpt, indep)", "\\quad + self-swap"),
+        ("v3_oof_nll_blend", "v3 OOF NLL blend (indep)", "\\quad + self-swap"),
+        ("v3_oof_meta_stack", "v3 OOF meta-stack (indep)", "\\quad + self-swap"),
+        ("v3_oof_meta_sym", "\\textbf{v3 OOF meta\\_sym [win.] (indep)}", "\\quad \\textbf{+ self-swap}"),
+    ]
+    for sk, lbl_i, lbl_s in ens_specs:
+        if sk not in strats:
+            continue
+        rows_spec.append((lbl_i, lambda t, m, k=sk: st_rec(k, t, "dev_indep", m), False))
+        rows_spec.append((lbl_s, lambda t, m, k=sk: st_rec(k, t, "dev_selfswap", m), False))
+
+    computed = []
+    skip = set()
+    for i, (name, fn, is_diag) in enumerate(rows_spec):
+        if is_diag:
+            skip.add(i)
+        computed.append((name, row_values(fn)))
+    computed = bold_best(computed, skip=skip)
+
+    cap = (
+        "Complete dev results (\\%) comparing our interim baseline, v2 multi-architecture encoder ensemble, all 10 five-fold v3 families (50 checkpoints total), and all 4 nested-OOF v3 ensembling strategies (zero \\emph{dev} leakage). "
+        "\\emph{indep}: strictly Rule-1 compliant single-pass inference. "
+        "\\emph{self-swap}: per-instance symmetric scoring (Issue~\\#3 pending; removes O2 asymmetry). "
+        "$^{\\ddagger}$\\emph{joint}: file-level matching (disallowed under CodaBench Rule~1; analytical baseline only). "
+        "Track~4 excludes native \\texttt{qwen-qlora-pooled} automatically by OOF check. Bold: best compliant/per-instance value per column."
+        if lang == "en"
+        else
+        "Ara rapor tabanı, v2 çok mimarili kodlayıcı topluluğu, 10 beş-katlı v3 ailesinin tamamı (toplam 50 checkpoint) ve 4 iç içe OOF v3 topluluk stratejisinin (sıfır \\emph{dev} sızıntısı) tam dev sonuçları (\\%). "
+        "\\emph{indep}: Kural~1'e tam uygun tek geçişli tahmin. "
+        "\\emph{self-swap}: örnek başına simetrik puanlama (Issue~\\#3 beklemede; O2 asimetrisini kaldırır). "
+        "$^{\\ddagger}$\\emph{joint}: dosya düzeyinde eşleştirme (CodaBench Kural~1'e aykırı; yalnız analitik taban). "
+        "Track~4, yerel \\texttt{qwen-qlora-pooled} ailesini OOF denetimiyle otomatik dışarıda bırakır. Kalın: sütundaki en iyi kurala uygun / örnek başına değer."
+    )
+    lines = [
+        "\\begin{table*}[t]",
+        "\\centering\\small",
+        "\\setlength{\\tabcolsep}{3.2pt}",
+        "\\resizebox{\\textwidth}{!}{%",
+        "\\begin{tabular}{l" + "ccc" * (len(TRACKS) + 1) + "}",
+        "\\toprule",
+        " & " + " & ".join(f"\\multicolumn{{3}}{{c}}{{{n}}}" for n in track_names(with_avg=True)) + " \\\\",
+        " ".join(f"\\cmidrule(lr){{{2 + 3 * i}-{4 + 3 * i}}}" for i in range(len(TRACKS) + 1)),
+        S["system"] + " & " + " & ".join(["F1", "Soft", "Hard"] * (len(TRACKS) + 1)) + " \\\\",
+        "\\midrule",
+    ]
+    for i, (name, txt) in enumerate(computed):
+        if i in (2, 4, 24):
+            lines.append("\\midrule")
+        if name.startswith("\\textbf{v3 OOF"):
+            lines.append("\\midrule")
+        lines.append(f"{name} & " + " & ".join(txt) + " \\\\")
+    lines += [
+        "\\bottomrule",
+        "\\end{tabular}}",
+        f"\\caption{{{cap}}}",
+        "\\label{tab:v3_main}",
+        "\\end{table*}",
+    ]
+    return "\n".join(lines)
+
+
+def v3_boot_table(lang: str) -> str:
+    v3_path = RESULTS / "v3_summary.json"
+    if not v3_path.exists():
+        return "% v3_summary.json not found"
+    boot = json.loads(v3_path.read_text(encoding="utf-8")).get("bootstrap", {})
+    if not boot:
+        return "% bootstrap not found"
+
+    comps = [
+        ("v3_ind_vs_v2_ind", "v3 (ind) vs. v2 (ind)"),
+        ("v3_ss_vs_v2_ss", "v3 (ss) vs. v2 (ss)"),
+        ("v3_ind_vs_legacy_ind", "v3 (ind) vs. interim (ind)"),
+        ("v3_ss_vs_legacy_joint", "v3 (ss) vs. interim (joint$^{\\ddagger}$)"),
+        ("v3_ss_vs_v3_ind", "v3 (ss) vs. v3 (ind)"),
+    ]
+    cap = (
+        "Paired cluster bootstrap tests (5{,}000 resamples over source \\texttt{pair\\_id}s) for the OOF winner \\emph{v3\\_oof\\_meta\\_sym} on dev. "
+        "Cells report $\\Delta$F1\\,/\\,$\\Delta$HardCons in percentage points (bold if two-sided $p<0.05$)."
+        if lang == "en"
+        else
+        "OOF kazananı \\emph{v3\\_oof\\_meta\\_sym} için dev üzerinde kaynak \\texttt{pair\\_id} kümeli bootstrap testleri (5.000 tekrar). "
+        "Hücreler yüzde puan cinsinden $\\Delta$F1\\,/\\,$\\Delta$HardCons farklarını gösterir (iki yönlü $p<0.05$ ise kalın)."
+    )
+    def fmt_cell(rec):
+        if not rec:
+            return "--"
+        df1 = f"{rec['diff_f1']:+.2f}"
+        dhc = f"{rec['diff_hc']:+.2f}"
+        if rec["p_f1"] < 0.05:
+            df1 = f"\\textbf{{{df1}}}"
+        if rec["p_hc"] < 0.05:
+            dhc = f"\\textbf{{{dhc}}}"
+        return f"{df1}\\,/\\,{dhc}"
+
+    lines = [
+        "\\begin{table*}[t]",
+        "\\centering\\small",
+        "\\setlength{\\tabcolsep}{4pt}",
+        "\\begin{tabular}{@{}lcccc@{}}",
+        "\\toprule",
+        ("Comparison" if lang == "en" else "Karşılaştırma") + " & EN ($\\Delta$F1/\\,H) & ES ($\\Delta$F1/\\,H) & EU ($\\Delta$F1/\\,H) & " + S["mixed"] + " ($\\Delta$F1/\\,H) \\\\",
+        "\\midrule",
+    ]
+    for ck, clbl in comps:
+        vals = [fmt_cell(boot.get(t, {}).get(ck)) for t in TRACKS]
+        lines.append(f"{clbl} & " + " & ".join(vals) + " \\\\")
+    lines += [
+        "\\bottomrule",
+        "\\end{tabular}",
+        f"\\caption{{{cap}}}",
+        "\\label{tab:v3_boot}",
+        "\\end{table*}",
+    ]
+    return "\n".join(lines)
+
+
 def main() -> None:
     global S
     ap = argparse.ArgumentParser()
@@ -288,14 +646,19 @@ def main() -> None:
     S = STRINGS[lang]
     out = ROOT / "report" / ("tables" if lang == "en" else f"tables_{lang}")
     out.mkdir(parents=True, exist_ok=True)
-    (out / "main.tex").write_text(main_table() + "\n")
-    (out / "errors.tex").write_text(error_table() + "\n")
-    (out / "std.tex").write_text(std_table() + "\n")
+    (out / "main.tex").write_text(main_table() + "\n", encoding="utf-8")
+    (out / "errors.tex").write_text(error_table() + "\n", encoding="utf-8")
+    (out / "std.tex").write_text(std_table() + "\n", encoding="utf-8")
     (out / "transfer_full.tex").write_text(std_table(
         [("mdeberta", S["in_track"]), ("mdeberta-en2all", S["en_only"]), ("mdeberta-pooled", S["pooled"])],
-        caption="cap_transfer_full", label="tab:transfer_full", head=S["train_data"]) + "\n")
+        caption="cap_transfer_full", label="tab:transfer_full", head=S["train_data"]) + "\n", encoding="utf-8")
     tr = transfer_table()
-    (out / "transfer.tex").write_text((tr or "% transfer experiments not finished yet") + "\n")
+    (out / "transfer.tex").write_text((tr or "% transfer experiments not finished yet") + "\n", encoding="utf-8")
+    (out / "v2_main.tex").write_text(v2_main_table(lang) + "\n", encoding="utf-8")
+    (out / "v2_lambda.tex").write_text(v2_lambda_table(lang) + "\n", encoding="utf-8")
+    (out / "v2_qual.tex").write_text(v2_qual_table(lang) + "\n", encoding="utf-8")
+    (out / "v3_main.tex").write_text(v3_main_table(lang) + "\n", encoding="utf-8")
+    (out / "v3_boot.tex").write_text(v3_boot_table(lang) + "\n", encoding="utf-8")
     print("wrote", out.relative_to(ROOT), ":", ", ".join(sorted(p.name for p in out.glob("*.tex"))))
 
 

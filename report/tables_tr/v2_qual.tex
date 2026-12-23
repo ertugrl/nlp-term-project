@@ -1,0 +1,36 @@
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Track & Langs & Category & Phrase pair $(a,b)$ & Gold $\to$ Pred. \\
+\midrule
+EN & en-en & Fixed & ``Two Asian men and a woman'' / ``Two Asian men and Asian woman'' & \BE/\FE $\to$ \BE/\EQ $\to$ \BE/\FE \\
+EN & en-en & \EQ$\leftrightarrow$Ent. & ``Pope Francis'' / ``pope'' & \FE/\BE $\to$ \EQ/\EQ $\to$ \EQ/\EQ \\
+EN & en-en & Rev.$\to$\NO & ``as national security adviser'' / ``as his security adviser'' & \FE/\BE $\to$ \NO/\NO $\to$ \NO/\NO \\
+EN & en-en & \NO$\to$Rev. & ``to Cardinals'' / ``Vatican'' & \NO $\to$ \FE \\
+EN & en-en & \FE$\leftrightarrow$\BE & ``Saudi Women'' / ``Saudis'' & \BE/\FE $\to$ \FE/\BE $\to$ \FE/\BE \\
+\midrule
+ES & es-es & Fixed & ``Un perro blanco'' / ``Un animal blanco'' & \FE/\BE $\to$ \EQ/\BE $\to$ \FE/\BE \\
+ES & es-es & \EQ$\leftrightarrow$Ent. & ``por el desastre del naufragio del Co'' / ``por el desastre del Costa Concordia'' & \FE/\BE $\to$ \EQ/\BE $\to$ \EQ/\EQ \\
+ES & es-es & Rev.$\to$\NO & ``como asesor de seguridad nacional'' / ``como su asesor de seguridad'' & \FE/\BE $\to$ \NO/\NO $\to$ \NO/\NO \\
+ES & es-es & \NO$\to$Rev. & ``sobre las armas químicas sirias'' / ``por las denuncias sobre armas químic'' & \NO $\to$ \BE \\
+ES & es-es & \FE$\leftrightarrow$\BE & ``Mujeres saudíes'' / ``Saudíes'' & \BE/\FE $\to$ \FE/\BE $\to$ \FE/\BE \\
+\midrule
+EU & eu-eu & Fixed & ``igerileku baten aurrean'' / ``igerileku batean'' & \FE/\BE $\to$ \NO/\BE $\to$ \FE/\BE \\
+EU & eu-eu & \EQ$\leftrightarrow$Ent. & ``adierazpen bat egitea'' / ``hitz egitea'' & \FE/\BE $\to$ \EQ/\EQ $\to$ \EQ/\EQ \\
+EU & eu-eu & Rev.$\to$\NO & ``segurtasun nazionaleko aholkulari gi'' / ``haren segurtasun-aholkulari gisa'' & \FE/\BE $\to$ \NO/\NO $\to$ \NO/\NO \\
+EU & eu-eu & \NO$\to$Rev. & ``muino elurtu batean behera'' / ``leran ibiltzen'' & \NO $\to$ \FE \\
+EU & eu-eu & \FE$\leftrightarrow$\BE & ``emakume saudiarrak'' / ``saudiarrak'' & \BE/\FE $\to$ \FE/\BE $\to$ \FE/\BE \\
+\midrule
+Mix & es-eu & Fixed & ``al destruir'' / ``suntsitu'' & \FE/\BE $\to$ \FE/\EQ $\to$ \FE/\BE \\
+Mix & en-es & \EQ$\leftrightarrow$Ent. & ``Pope Francis'' / ``papa'' & \FE/\BE $\to$ \EQ/\EQ $\to$ \EQ/\EQ \\
+Mix & en-es & Rev.$\to$\NO & ``as national security adviser'' / ``como su asesor de seguridad'' & \FE/\BE $\to$ \NO/\NO $\to$ \NO/\NO \\
+Mix & es-en & \NO$\to$Rev. & ``a Farrow'' / ``against Farrow'' & \NO $\to$ \BE \\
+Mix & es-eu & \FE$\leftrightarrow$\BE & ``una golosina en barra'' / ``txokolate-barra bat'' & \BE/\FE $\to$ \NO/\BE $\to$ \FE/\BE \\
+\bottomrule
+\end{tabular}}
+\caption{Son çok mimarili kodlayıcı topluluğunun (\emph{encoder\_uniform}) EN, ES, EU ve Karma track'lerdeki temsili dev hataları (tersinir çiftler için \emph{indep} $\to$ \emph{self-swap}). ``Saudi Women'' / ``Saudis'' örneğindeki diller arası etiketleme tutarsızlığına dikkat ediniz.}
+\label{tab:v2_qual}
+\end{table*}
