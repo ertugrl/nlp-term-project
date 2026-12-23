@@ -3,9 +3,13 @@
 Supports:
 - Standard encoder checkpoints, v3 4-bit QLoRA LLMs (llm_next_token), and v4 LLMs
   (llm_next_token_v4, bf16 LoRA or 4-bit QLoRA, Qwen3 enable_thinking=False).
-- Dual MT cache routing: nllb33b_clean_to_en.json (MT v2) for v4 models and
-  nllb_to_en.json (1.3B) for legacy v3 models, strictly per-instance.
-- All 4 stacking strategies: blend, meta_stack, two_stage_sym, and lgbm_sym.
+- Triple MT cache routing (strictly per-instance):
+  * MT v3 LLM-clean (`llm_clean_to_en.json`)
+  * MT v2 NLLB-3.3B clean (`nllb33b_clean_to_en.json`)
+  * Legacy v3 NLLB-1.3B (`nllb_to_en.json`)
+- Grouped equivariant meta-features (`feature_mode == "v4_grouped"`).
+- All strategies: blend, meta_stack, two_stage_sym, lgbm_sym, meta_blend_sym,
+  plus optional symmetric 2-param logit bias (`sym_bias`).
 - Official Task Website Rule 6 metadata lines in description.txt.
 """
 
@@ -31,6 +35,7 @@ from dico.common import RESULTS, ROOT, TRACKS, decode, decode_selfswap, swap_row
 from mt_pivot import DEFAULT_CACHE_PATH as LEGACY_MT_CACHE
 from mt_pivot import DEFAULT_MT_MODEL as LEGACY_MT_MODEL
 from mt_pivot import load_mt_cache, save_mt_cache, translate_rows_to_en
+from mt_pivot_llm_v4 import DEFAULT_MT_V3_CACHE, translate_rows_to_en_llm
 from mt_pivot_v4 import DEFAULT_MT_V4_CACHE, DEFAULT_MT_V4_MODEL, translate_rows_to_en_v4
 from predict_submission import (
     find_input_csv,
@@ -40,7 +45,12 @@ from predict_submission import (
     validate_zip_strict,
 )
 from stack_and_eval_v3 import build_meta_features, log_softmax_np
-from stack_and_eval_v4 import combine_two_stage, sigmoid_np
+from stack_and_eval_v4 import (
+    apply_sym_bias,
+    build_meta_features_v4,
+    combine_two_stage,
+    sigmoid_np,
+)
 from train_llm_v3 import load_saved_llm_next_token, predict_llm_logp
 from train_llm_v4 import load_saved_llm_v4, predict_llm_logp_v4
 from train_v2 import load_saved_model, predict_logp_v2
@@ -64,10 +74,57 @@ def find_model_dir(run_name: str, extra_models_dir: Path | None) -> Path:
     return ROOT / "models" / run_name
 
 
-def is_mt_v4_meta(meta: dict) -> bool:
-    mt_model = str(meta.get("mt_model") or "")
-    mt_cname = str(meta.get("mt_cache_name") or "")
-    return ("3.3b" in mt_model.lower()) or ("33b" in mt_cname.lower()) or ("clean" in mt_cname.lower())
+def mt_tier_of_name(name: str) -> str:
+    low = name.lower()
+    if "llm_clean" in low or "mt_v3" in low or "mtv3" in low:
+        return "v3_llm"
+    if "3.3b" in low or "33b" in low or "clean" in low:
+        return "v4_nllb33"
+    return "legacy_13b"
+
+
+def mt_tier_of_meta(meta: dict) -> str:
+    return mt_tier_of_name(f"{meta.get('mt_model') or ''} {meta.get('mt_cache_name') or ''}")
+
+
+def score_sub_strategy(tcfg: dict, X_raw: np.ndarray) -> np.ndarray:
+    strat = tcfg["strategy"]
+    if strat == "meta_stack":
+        mean = np.array(tcfg["scaler_mean"], dtype=np.float64)
+        scale = np.array(tcfg["scaler_scale"], dtype=np.float64)
+        coef = np.array(tcfg["coef"], dtype=np.float64)
+        inter = np.array(tcfg["intercept"], dtype=np.float64)
+        return log_softmax_np(((X_raw - mean) / scale) @ coef.T + inter)
+    if strat == "two_stage_sym":
+        m1 = np.array(tcfg["scaler1_mean"], dtype=np.float64)
+        s1 = np.array(tcfg["scaler1_scale"], dtype=np.float64)
+        c1 = np.array(tcfg["coef1"], dtype=np.float64)
+        i1 = np.array(tcfg["intercept1"], dtype=np.float64)
+        m2 = np.array(tcfg["scaler2_mean"], dtype=np.float64)
+        s2 = np.array(tcfg["scaler2_scale"], dtype=np.float64)
+        c2 = np.array(tcfg["coef2"], dtype=np.float64)
+        i2 = np.array(tcfg["intercept2"], dtype=np.float64)
+        p_rev = sigmoid_np((((X_raw - m1) / s1) @ c1.T + i1).reshape(-1))
+        p3 = np.exp(log_softmax_np(((X_raw - m2) / s2) @ c2.T + i2))
+        return combine_two_stage(p_rev, p3)
+    if strat == "lgbm_sym":
+        if lgb is None:
+            raise ImportError("lightgbm is required to run lgbm_sym inference.")
+        booster = lgb.Booster(model_str=tcfg["lgbm_model_str"])
+        return np.log(np.clip(booster.predict(X_raw), 1e-12, 1.0))
+    if strat == "meta_blend_sym":
+        sub_cfgs = tcfg["sub_strategies"]
+        bw = tcfg["blend_weights"]
+        p_mix = np.zeros((X_raw.shape[0], 4), dtype=np.float64)
+        w_sum = 0.0
+        for sname, w in bw.items():
+            wf = float(w)
+            if wf <= 0.0:
+                continue
+            p_mix += wf * np.exp(score_sub_strategy(sub_cfgs[sname], X_raw))
+            w_sum += wf
+        return np.log(np.clip(p_mix / max(w_sum, 1e-12), 1e-12, 1.0))
+    raise ValueError(f"Unknown stacking strategy: {strat}")
 
 
 def main() -> None:
@@ -78,9 +135,10 @@ def main() -> None:
     p.add_argument("--output_zip", required=True)
     p.add_argument("--phase", choices=["dev", "final"], default="dev")
     p.add_argument("--tracks", nargs="+", default=TRACKS, choices=TRACKS)
-    p.add_argument("--extra_models_dir", default=None, help="Optional extra models dir (e.g., Google Drive)")
+    p.add_argument("--extra_models_dir", default=None)
     p.add_argument("--mt_cache_v3", default=str(LEGACY_MT_CACHE))
     p.add_argument("--mt_cache_v4", default=str(DEFAULT_MT_V4_CACHE))
+    p.add_argument("--mt_cache_llm", default=str(DEFAULT_MT_V3_CACHE))
     p.add_argument("--team_name", default="ITU-DiCo-NLI")
     p.add_argument("--contact_email", default="sahinert21@itu.edu.tr")
     p.add_argument("--eval_bs", type=int, default=64)
@@ -111,9 +169,11 @@ def main() -> None:
             track_expected_ids[t] = [r["instance_id"] for r in track_rows[t]]
 
     needed_models: dict[str, dict] = {}
+    needed_tiers: set[str] = set()
     surf_cache_name = str(cfg.get("surface_mt_cache_name") or "")
-    needs_mt_v3 = bool(cfg.get("surface_use_en_pivot")) and ("33b" not in surf_cache_name.lower() and "clean" not in surf_cache_name.lower())
-    needs_mt_v4 = bool(cfg.get("surface_use_en_pivot")) and ("33b" in surf_cache_name.lower() or "clean" in surf_cache_name.lower())
+    surf_tier = mt_tier_of_name(surf_cache_name) if cfg.get("surface_use_en_pivot") else None
+    if surf_tier:
+        needed_tiers.add(surf_tier)
 
     for t in args.tracks:
         for e in cfg["tracks"][t]["models"]:
@@ -121,33 +181,46 @@ def main() -> None:
             mdir = find_model_dir(rn, extra_models)
             meta = json.loads((mdir / "dico_meta.json").read_text(encoding="utf-8"))
             if meta.get("en_pivot"):
-                if is_mt_v4_meta(meta):
-                    needs_mt_v4 = True
-                else:
-                    needs_mt_v3 = True
-            needed_models.setdefault(rn, {"tracks": [], "meta": meta, "mdir": mdir, "family": e["family"]})["tracks"].append(t)
+                needed_tiers.add(mt_tier_of_meta(meta))
+            needed_models.setdefault(
+                rn,
+                {"tracks": [], "meta": meta, "mdir": mdir, "family": e["family"]},
+            )["tracks"].append(t)
 
-    track_rows_en_v3: dict[str, list[dict]] = {}
-    track_rows_en_v4: dict[str, list[dict]] = {}
+    track_rows_by_tier: dict[str, dict[str, list[dict]]] = {}
     used_mt_models: set[str] = set()
 
-    if needs_mt_v3:
-        c3_path = Path(args.mt_cache_v3)
-        c3 = load_mt_cache(c3_path)
+    if "legacy_13b" in needed_tiers:
+        cp = Path(args.mt_cache_v3)
+        c = load_mt_cache(cp)
+        track_rows_by_tier["legacy_13b"] = {}
         for t in args.tracks:
-            piv, c3 = translate_rows_to_en(track_rows[t], cache=c3, mt_model_name=LEGACY_MT_MODEL, device=device)
-            track_rows_en_v3[t] = piv
-        save_mt_cache(c3, c3_path)
+            piv, c = translate_rows_to_en(track_rows[t], cache=c, mt_model_name=LEGACY_MT_MODEL, device=device)
+            track_rows_by_tier["legacy_13b"][t] = piv
+        save_mt_cache(c, cp)
         used_mt_models.add(LEGACY_MT_MODEL)
 
-    if needs_mt_v4:
-        c4_path = Path(args.mt_cache_v4)
-        c4 = load_mt_cache(c4_path)
+    if "v4_nllb33" in needed_tiers:
+        cp = Path(args.mt_cache_v4)
+        c = load_mt_cache(cp)
+        track_rows_by_tier["v4_nllb33"] = {}
         for t in args.tracks:
-            piv, c4 = translate_rows_to_en_v4(track_rows[t], cache=c4, mt_model_name=DEFAULT_MT_V4_MODEL, device=device)
-            track_rows_en_v4[t] = piv
-        save_mt_cache(c4, c4_path)
+            piv, c = translate_rows_to_en_v4(track_rows[t], cache=c, mt_model_name=DEFAULT_MT_V4_MODEL, device=device)
+            track_rows_by_tier["v4_nllb33"][t] = piv
+        save_mt_cache(c, cp)
         used_mt_models.add(DEFAULT_MT_V4_MODEL)
+
+    if "v3_llm" in needed_tiers:
+        cp = Path(args.mt_cache_llm)
+        c = load_mt_cache(cp)
+        fb = load_mt_cache(Path(args.mt_cache_v4)) if Path(args.mt_cache_v4).exists() else {}
+        track_rows_by_tier["v3_llm"] = {}
+        for t in args.tracks:
+            piv, c = translate_rows_to_en_llm(track_rows[t], cache=c, fallback_cache=fb)
+            track_rows_by_tier["v3_llm"][t] = piv
+        save_mt_cache(c, cp)
+        used_mt_models.add("HiTZ/Latxa-Llama-3.1-8B-Instruct (eu->en MT)")
+        used_mt_models.add("Qwen/Qwen2.5-14B-Instruct (es->en MT)")
 
     model_logps: dict[tuple[str, str], np.ndarray] = {}
     model_slogps: dict[tuple[str, str], np.ndarray] = {}
@@ -157,9 +230,10 @@ def main() -> None:
         mdir = info["mdir"]
         meta = info["meta"]
         mode = meta.get("mode", "encoder")
+        tier = mt_tier_of_meta(meta) if meta.get("en_pivot") else None
         used_base_models.add(meta["base_model"])
         print(
-            f"[submit_v4] loading {rn} (mode={mode}, en_pivot={meta.get('en_pivot', False)}, mt_v4={is_mt_v4_meta(meta)}) "
+            f"[submit_v4] loading {rn} (mode={mode}, en_pivot={meta.get('en_pivot', False)}, mt={tier}) "
             f"for {info['tracks']} ...",
             flush=True,
         )
@@ -174,11 +248,7 @@ def main() -> None:
             bs_run = args.eval_bs
 
         for t in info["tracks"]:
-            if meta.get("en_pivot"):
-                rows_in = track_rows_en_v4[t] if is_mt_v4_meta(meta) else track_rows_en_v3[t]
-            else:
-                rows_in = track_rows[t]
-
+            rows_in = track_rows_by_tier[tier][t] if tier else track_rows[t]
             if mode == "llm_next_token_v4":
                 dthink = bool(meta.get("disable_thinking", True))
                 lp = predict_llm_logp_v4(model, tok, rows_in, list(meta["letter_ids"]), int(meta["max_len"]), device, bs=bs_run, disable_thinking=dthink)
@@ -192,7 +262,6 @@ def main() -> None:
                 lp = predict_logp_v2(model, tok, rows_in, int(meta["max_len"]), device, bool(meta["is_causal"]), bool(meta["lang_prefix"]), str(meta["precision"]), bs=bs_run)
                 if args.mode == "selfswap":
                     slp = predict_logp_v2(model, tok, swap_rows(rows_in), int(meta["max_len"]), device, bool(meta["is_causal"]), bool(meta["lang_prefix"]), str(meta["precision"]), bs=bs_run)
-
             model_logps[(rn, t)] = lp
             if args.mode == "selfswap":
                 model_slogps[(rn, t)] = slp
@@ -202,6 +271,7 @@ def main() -> None:
         if device.type == "cuda":
             torch.cuda.empty_cache()
 
+    use_grouped = cfg.get("feature_mode") == "v4_grouped"
     written: set[str] = set()
     for t in args.tracks:
         tcfg = cfg["tracks"][t]
@@ -224,46 +294,21 @@ def main() -> None:
             if args.mode == "selfswap":
                 slp_f = np.log(np.clip(sum(wi * np.exp(slp) for wi, slp in zip(ws, fam_slps)), 1e-12, 1.0))
         else:
-            if cfg.get("surface_use_en_pivot"):
-                srows_feat = track_rows_en_v4[t] if needs_mt_v4 and ("33b" in surf_cache_name.lower() or "clean" in surf_cache_name.lower()) else track_rows_en_v3[t]
+            srows_feat = track_rows_by_tier[surf_tier][t] if surf_tier else track_rows[t]
+            if use_grouped:
+                X_raw = build_meta_features_v4(fam_lps, fams, srows_feat)
+                Xsw_raw = build_meta_features_v4(fam_slps, fams, swap_rows(srows_feat)) if args.mode == "selfswap" else None
             else:
-                srows_feat = track_rows[t]
-            X_raw = build_meta_features(fam_lps, srows_feat)
-            Xsw_raw = build_meta_features(fam_slps, swap_rows(srows_feat)) if args.mode == "selfswap" else None
+                X_raw = build_meta_features(fam_lps, srows_feat)
+                Xsw_raw = build_meta_features(fam_slps, swap_rows(srows_feat)) if args.mode == "selfswap" else None
+            lp_f = score_sub_strategy(tcfg, X_raw)
+            if args.mode == "selfswap":
+                slp_f = score_sub_strategy(tcfg, Xsw_raw)
 
-            if strat == "meta_stack":
-                mean = np.array(tcfg["scaler_mean"], dtype=np.float64)
-                scale = np.array(tcfg["scaler_scale"], dtype=np.float64)
-                coef = np.array(tcfg["coef"], dtype=np.float64)
-                inter = np.array(tcfg["intercept"], dtype=np.float64)
-                lp_f = log_softmax_np(((X_raw - mean) / scale) @ coef.T + inter)
-                if args.mode == "selfswap":
-                    slp_f = log_softmax_np(((Xsw_raw - mean) / scale) @ coef.T + inter)
-            elif strat == "two_stage_sym":
-                m1 = np.array(tcfg["scaler1_mean"], dtype=np.float64)
-                s1 = np.array(tcfg["scaler1_scale"], dtype=np.float64)
-                c1 = np.array(tcfg["coef1"], dtype=np.float64)
-                i1 = np.array(tcfg["intercept1"], dtype=np.float64)
-                m2 = np.array(tcfg["scaler2_mean"], dtype=np.float64)
-                s2 = np.array(tcfg["scaler2_scale"], dtype=np.float64)
-                c2 = np.array(tcfg["coef2"], dtype=np.float64)
-                i2 = np.array(tcfg["intercept2"], dtype=np.float64)
-                p_rev = sigmoid_np((((X_raw - m1) / s1) @ c1.T + i1).reshape(-1))
-                p3 = np.exp(log_softmax_np(((X_raw - m2) / s2) @ c2.T + i2))
-                lp_f = combine_two_stage(p_rev, p3)
-                if args.mode == "selfswap":
-                    p_rev_sw = sigmoid_np((((Xsw_raw - m1) / s1) @ c1.T + i1).reshape(-1))
-                    p3_sw = np.exp(log_softmax_np(((Xsw_raw - m2) / s2) @ c2.T + i2))
-                    slp_f = combine_two_stage(p_rev_sw, p3_sw)
-            elif strat == "lgbm_sym":
-                if lgb is None:
-                    raise ImportError("lightgbm is required to run lgbm_sym inference.")
-                booster = lgb.Booster(model_str=tcfg["lgbm_model_str"])
-                lp_f = np.log(np.clip(booster.predict(X_raw), 1e-12, 1.0))
-                if args.mode == "selfswap":
-                    slp_f = np.log(np.clip(booster.predict(Xsw_raw), 1e-12, 1.0))
-            else:
-                raise ValueError(f"Unknown stacking strategy: {strat}")
+        if "sym_bias" in tcfg and tcfg["sym_bias"]:
+            lp_f = apply_sym_bias(lp_f, tcfg["sym_bias"])
+            if args.mode == "selfswap":
+                slp_f = apply_sym_bias(slp_f, tcfg["sym_bias"])
 
         rows = track_rows[t]
         preds = decode_selfswap(rows, lp_f, slp_f) if args.mode == "selfswap" else decode(rows, lp_f, "indep")
@@ -299,7 +344,7 @@ def main() -> None:
         if has_llm:
             arch_parts.append("decoder-only")
         if used_mt_models:
-            arch_parts.append("encoder-decoder")
+            arch_parts.append("encoder-decoder" if any("nllb" in m.lower() for m in used_mt_models) else "decoder-only MT")
         arch_family = " + ".join(arch_parts) if arch_parts else "encoder-only"
         strats_used = sorted({cfg["tracks"][t]["strategy"] for t in args.tracks})
         all_models = sorted(used_base_models | used_mt_models)

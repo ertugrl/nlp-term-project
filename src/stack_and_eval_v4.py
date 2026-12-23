@@ -1,25 +1,30 @@
-"""5-Fold OOF Evaluation, Two-Stage & LightGBM Meta-Stacking, and Teacher OOF Exporter (v4).
+"""5-Fold OOF Evaluation, Grouped Meta-Stacking, Calibration, and Teacher Exporter (v4).
 
 Zero dev leakage guaranteed:
-- Loads all completed 5-fold v3 families (results/runs/v3-*) AND any completed v4 families
-  from local results/runs and/or --extra_runs_dir (e.g., Google Drive).
-- Compares 5 strategies strictly via nested 5-fold CV on train OOF (seed=42):
-  1. v4_uniform         : Equal probability blend across strong families.
-  2. v4_oof_meta_stack  : L2-regularized multinomial LogisticRegression.
-  3. v4_oof_meta_sym    : Symmetric-augmented multinomial LogisticRegression.
-  4. v4_oof_two_stage_sym: Stage 1 binary is_reversible (EQ/FWD/BWD vs NEG) +
-                           Stage 2 3-class symmetric (EQ/FWD/BWD), preserving F1 & HardCons.
-  5. v4_oof_lgbm_sym    : Regularized symmetric-augmented LightGBM (optional if installed).
-- Selects single global winner strictly by 4-track avg OOF 0.5*(Weighted F1 + HardCons) under indep.
-- Optionally exports the winner's nested OOF self-swap probabilities (--export_teacher_oof)
-  for Rule-1-safe self-swap -> indep Self-Distillation.
-- Runs 5,000-resample paired cluster bootstrap on dev vs v3_oof_meta_sym and v2 encoder_uniform.
+- Automatically discovers ALL completed 5-fold v4-* families in local results/runs and/or
+  --extra_runs_dir, combined with all 10 v3-* families.
+- Uses strictly per-instance reversal-equivariant grouped meta-features (v4_grouped):
+  base family log-probs, entropies, std, surface features + LLM vs Encoder and EN-pivot
+  vs Native group mean log-probs and L1 disagreement.
+- Evaluates strictly via nested 5-fold CV on train OOF (seed=42):
+  1. v4_uniform
+  2. v4_oof_meta_stack
+  3. v4_oof_meta_sym
+  4. v4_oof_two_stage_sym
+  5. v4_oof_lgbm_sym          (when lightgbm is installed)
+  6. v4_oof_meta_blend_sym    (OOF-NLL convex blend of meta_sym + two_stage_sym [+ lgbm_sym])
+  7. v4_oof_meta_sym_cal      (meta_sym + symmetric 2-param OOF logit bias [b_eq,0,0,b_neg])
+  8. v4_oof_meta_blend_sym_cal
+- Exports strictly train-OOF teacher self-swap CSVs (--export_teacher_oof) for Rule-1-safe
+  self-swap -> indep Self-Distillation.
+- Prints clear Target Gap Summary vs v3 and clean Top-3 benchmark (87.5 F1 / 91.5 HardCons).
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -35,15 +40,15 @@ from dico.common import (
     TRACKS,
     decode,
     decode_selfswap,
+    input_key,
     load_rows,
     load_rows_fold,
     read_logp,
-    score,
     stratified_kfold_map,
     swap_rows,
     write_logp,
 )
-from ensemble_and_calibrate import cluster_bootstrap, probs_to_logp
+from ensemble_and_calibrate import cluster_bootstrap, optimize_weights_val, probs_to_logp
 from mt_pivot import DEFAULT_CACHE_PATH as LEGACY_MT_CACHE
 from mt_pivot import apply_mt_pivot, load_mt_cache
 from mt_pivot_v4 import DEFAULT_MT_V4_CACHE
@@ -61,22 +66,74 @@ try:
 except ImportError:
     lgb = None
 
-V4_EXTRA_FAMILIES = [
-    ("v4-latxa-8b-eu", "v4-latxa-8b-eu", "track3"),
-    ("v4-latxa-8b-t34", "v4-latxa-8b-t34", None),
-    ("v4-qwen25-14b-enpivot", "v4-qwen25-14b-enpivot", None),
-    ("v4-qwen25-14b-native", "v4-qwen25-14b-native", None),
-    ("v4-qwen3-14b-enpivot", "v4-qwen3-14b-enpivot", None),
-    ("v4-qwen3-14b-native", "v4-qwen3-14b-native", None),
-    ("v4-qwen25-32b-enpivot", "v4-qwen25-32b-enpivot", None),
-    ("v4-deberta-large-nli-mtv2", "v4-deberta-large-nli-mtv2", None),
-    ("v4-distill-deberta-large-enpivot", "v4-distill-deberta-large-enpivot", None),
-    ("v4-distill-qwen25-14b-enpivot", "v4-distill-qwen25-14b-enpivot", None),
-]
+MT_V3_CACHE = RESULTS / "mt_cache" / "llm_clean_to_en.json"
 
-ALL_V4_FAMILIES = list(V3_FAMILIES) + V4_EXTRA_FAMILIES
+V4_KNOWN_SCOPES = {"v4-latxa-8b-eu": "track3"}
+_V4_RUN_RE = re.compile(r"^(v4-.+)_f([0-4])$")
 C_GRID = (0.005, 0.01, 0.03, 0.05, 0.1, 0.3, 1.0)
 REV_PERM_ARR = np.array(REV_PERM, dtype=np.int64)
+
+V3_REF_INDEP = (82.08, 91.95, 86.33)
+V3_REF_SS = (82.91, 96.00, 89.11)
+TOP3_TARGET_F1 = 87.5
+TOP3_TARGET_HARD = 91.5
+
+
+def is_llm_family(fn: str) -> bool:
+    low = fn.lower()
+    return any(k in low for k in ("qwen", "latxa", "llama", "mistral", "gemma"))
+
+
+def is_enpivot_family(fn: str) -> bool:
+    low = fn.lower()
+    return any(k in low for k in ("enpivot", "mtv2", "mtv3", "distill-deberta"))
+
+
+def build_meta_features_v4(
+    logps: list[np.ndarray],
+    fam_names: list[str],
+    rows: list[dict],
+) -> np.ndarray:
+    """Base equivariant meta features + LLM/Encoder and EN-pivot/Native group-agreement."""
+    parts = [build_meta_features(logps, rows)]
+    probs = [np.exp(lp) for lp in logps]
+
+    llm_idx = [i for i, fn in enumerate(fam_names) if is_llm_family(fn)]
+    enc_idx = [i for i, fn in enumerate(fam_names) if not is_llm_family(fn)]
+    if llm_idx and enc_idx:
+        p_llm = np.mean([probs[i] for i in llm_idx], axis=0)
+        p_enc = np.mean([probs[i] for i in enc_idx], axis=0)
+        l1_le = np.sum(np.abs(p_llm - p_enc), axis=1, keepdims=True)
+        parts.extend([probs_to_logp(p_llm), probs_to_logp(p_enc), l1_le])
+
+    piv_idx = [i for i, fn in enumerate(fam_names) if is_enpivot_family(fn)]
+    nat_idx = [i for i, fn in enumerate(fam_names) if not is_enpivot_family(fn)]
+    if piv_idx and nat_idx:
+        p_piv = np.mean([probs[i] for i in piv_idx], axis=0)
+        p_nat = np.mean([probs[i] for i in nat_idx], axis=0)
+        l1_pn = np.sum(np.abs(p_piv - p_nat), axis=1, keepdims=True)
+        parts.extend([probs_to_logp(p_piv), probs_to_logp(p_nat), l1_pn])
+
+    return np.concatenate(parts, axis=1)
+
+
+def discover_v4_families(extra_runs_dir: Path | None) -> list[tuple[str, str, str | None]]:
+    prefixes: set[str] = set()
+    for base in (extra_runs_dir, RUNS_DIR):
+        if base is None or not base.exists():
+            continue
+        for child in base.iterdir():
+            if not child.is_dir():
+                continue
+            m = _V4_RUN_RE.match(child.name)
+            if m:
+                prefixes.add(m.group(1))
+    known_v3 = {name for name, _, _ in V3_FAMILIES}
+    out = list(V3_FAMILIES)
+    for pfx in sorted(prefixes):
+        if pfx not in known_v3:
+            out.append((pfx, pfx, V4_KNOWN_SCOPES.get(pfx)))
+    return out
 
 
 def find_run_dir(run_name: str, extra_runs_dir: Path | None) -> Path | None:
@@ -152,6 +209,68 @@ def combine_two_stage(p_rev: np.ndarray, p3: np.ndarray) -> np.ndarray:
     return np.log(np.clip(p_full, 1e-12, 1.0))
 
 
+def apply_sym_bias(logp: np.ndarray, sym_bias: list[float] | np.ndarray) -> np.ndarray:
+    b = np.asarray(sym_bias, dtype=np.float64).reshape(1, 4)
+    return log_softmax_np(logp + b)
+
+
+def build_rev_pair_indices(rows: list[dict], y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Build (idx_a, idx_b) index arrays for reversible pairs strictly inside a train subset."""
+    by_pair_key: dict[tuple, int] = {}
+    pairs_a: list[int] = []
+    pairs_b: list[int] = []
+    for i, r in enumerate(rows):
+        if y[i] == NEG:
+            continue
+        k = input_key(r)
+        rk = (r["pair_id"], k[1], k[0])
+        if rk in by_pair_key:
+            pairs_a.append(by_pair_key[rk])
+            pairs_b.append(i)
+        else:
+            by_pair_key[(r["pair_id"], k[0], k[1])] = i
+    return np.array(pairs_a, dtype=np.int64), np.array(pairs_b, dtype=np.int64)
+
+
+def fast_weighted_f1_np(y_true: np.ndarray, y_pred: np.ndarray) -> float:
+    n = max(len(y_true), 1)
+    wf1 = 0.0
+    for c in range(4):
+        sup = int(np.sum(y_true == c))
+        if sup == 0:
+            continue
+        tp = int(np.sum((y_true == c) & (y_pred == c)))
+        fp = int(np.sum((y_true != c) & (y_pred == c)))
+        fn = sup - tp
+        denom = 2 * tp + fp + fn
+        f1 = (2.0 * tp / denom) if denom > 0 else 0.0
+        wf1 += (sup / n) * f1
+    return float(wf1)
+
+
+def fit_sym_bias_oof(
+    logp: np.ndarray,
+    rows: list[dict],
+    y: np.ndarray,
+) -> list[float]:
+    """Fit reversal-equivariant 2-param logit bias [b_eq, 0, 0, b_neg] on train-OOF."""
+    pa, pb = build_rev_pair_indices(rows, y)
+    has_pairs = len(pa) > 0
+    best_obj = -1e9
+    best_bias = [0.0, 0.0, 0.0, 0.0]
+    for b_eq in np.linspace(-0.6, 0.6, 13):
+        for b_neg in np.linspace(-0.8, 0.8, 17):
+            cand = logp + np.array([[b_eq, 0.0, 0.0, b_neg]], dtype=np.float64)
+            pred = np.argmax(cand, axis=1)
+            wf1 = fast_weighted_f1_np(y, pred)
+            hc = float(np.mean(REV_PERM_ARR[pred[pb]] == pred[pa])) if has_pairs else wf1
+            obj = 0.5 * (wf1 + hc) - 1e-4 * (b_eq * b_eq + b_neg * b_neg)
+            if obj > best_obj:
+                best_obj = obj
+                best_bias = [round(float(b_eq), 4), 0.0, 0.0, round(float(b_neg), 4)]
+    return best_bias
+
+
 def reconstruct_v3_preds(
     v3_best_path: Path,
     legacy_mt_cache: dict[str, str],
@@ -203,9 +322,10 @@ def reconstruct_v3_preds(
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser()
-    p.add_argument("--extra_runs_dir", default=None, help="Optional extra runs dir (e.g., Google Drive)")
-    p.add_argument("--mt_cache", default=None, help="MT cache for surface features (prefers MT v2 3.3B if present)")
-    p.add_argument("--export_teacher_oof", default=None, help="Directory to export nested OOF self-swap teacher CSVs")
+    p.add_argument("--extra_runs_dir", default=None)
+    p.add_argument("--mt_cache", default=None)
+    p.add_argument("--max_oof_gap", type=float, default=0.08)
+    p.add_argument("--export_teacher_oof", default=None)
     p.add_argument("--out_summary", default=str(RESULTS / "v4_summary.json"))
     p.add_argument("--out_best", default=str(RESULTS / "v4_best_system.json"))
     p.add_argument("--no_bootstrap", action="store_true")
@@ -218,6 +338,8 @@ def main() -> None:
 
     if args.mt_cache:
         mt_cache_path = Path(args.mt_cache)
+    elif MT_V3_CACHE.exists():
+        mt_cache_path = MT_V3_CACHE
     elif DEFAULT_MT_V4_CACHE.exists():
         mt_cache_path = DEFAULT_MT_V4_CACHE
     else:
@@ -226,13 +348,15 @@ def main() -> None:
     legacy_mt_cache = load_mt_cache(LEGACY_MT_CACHE) if LEGACY_MT_CACHE.exists() else {}
     fmap = stratified_kfold_map(n_splits=5, seed=42)
 
+    all_families = discover_v4_families(extra_runs)
+    n_v4_discovered = sum(1 for fn, _, _ in all_families if fn.startswith("v4-"))
     print(
-        f"[stack_v4] surface_mt_cache={mt_cache_path} ({len(mt_cache)} entries) | "
-        f"extra_runs={extra_runs} | lightgbm={'yes' if lgb is not None else 'no'}",
+        f"[stack_v4] discovered={len(all_families)} families ({n_v4_discovered} v4-*) | "
+        f"surface_mt={mt_cache_path.name} ({len(mt_cache)}) | max_oof_gap={args.max_oof_gap} | "
+        f"lightgbm={'yes' if lgb is not None else 'no'}",
         flush=True,
     )
 
-    # Load v2 encoder_uniform & v3 winner predictions for paired bootstrap comparisons
     v2_preds: dict = {}
     v2_best_path = RESULTS / "v2_best_ensemble.json"
     if not args.no_bootstrap and v2_best_path.exists():
@@ -248,12 +372,11 @@ def main() -> None:
                 "indep": decode(drows, probs_to_logp(p_v2), "indep"),
                 "selfswap": decode_selfswap(drows, probs_to_logp(p_v2), probs_to_logp(sp_v2)),
             }
-
     v3_preds = {} if args.no_bootstrap else reconstruct_v3_preds(RESULTS / "v3_best_system.json", legacy_mt_cache)
 
     families_data: dict[str, dict] = {}
     fam_summary: dict[str, dict] = {}
-    for fname, prefix, scope in ALL_V4_FAMILIES:
+    for fname, prefix, scope in all_families:
         fam_summary[fname] = {"tracks": {}}
         for t in TRACKS:
             if scope is not None and t != scope:
@@ -288,9 +411,21 @@ def main() -> None:
                 for mode in ("indep", "selfswap")
             }
 
-    cand_list = ["v4_uniform", "v4_oof_meta_stack", "v4_oof_meta_sym", "v4_oof_two_stage_sym"]
+    cand_list = [
+        "v4_uniform",
+        "v4_oof_meta_stack",
+        "v4_oof_meta_sym",
+        "v4_oof_two_stage_sym",
+    ]
     if lgb is not None:
         cand_list.append("v4_oof_lgbm_sym")
+    cand_list.extend(
+        [
+            "v4_oof_meta_blend_sym",
+            "v4_oof_meta_sym_cal",
+            "v4_oof_meta_blend_sym_cal",
+        ]
+    )
 
     strategies: dict[str, dict] = {sn: {"tracks": {}} for sn in cand_list}
     strategies["v4_pertrack_winner"] = {"tracks": {}}
@@ -302,6 +437,7 @@ def main() -> None:
 
     deploy_cfg: dict = {
         "tracks": {},
+        "feature_mode": "v4_grouped",
         "surface_use_en_pivot": bool(mt_cache),
         "surface_mt_cache_name": mt_cache_path.name if mt_cache else None,
     }
@@ -321,7 +457,9 @@ def main() -> None:
         all_names = sorted(fdict.keys())
         oof_f1s = {fn: fam_summary[fn]["tracks"][t]["oof_indep"]["weighted_f1"] for fn in all_names}
         best_oof_f1 = max(oof_f1s.values())
-        sel_names = [fn for fn in all_names if (best_oof_f1 - oof_f1s[fn]) <= 0.12]
+        sel_names = [fn for fn in all_names if (best_oof_f1 - oof_f1s[fn]) <= args.max_oof_gap]
+        if len(sel_names) < 2:
+            sel_names = all_names
 
         oof_lps = [fdict[fn]["oof_lp"] for fn in sel_names]
         oof_slps = [fdict[fn]["oof_slp"] for fn in sel_names]
@@ -353,15 +491,18 @@ def main() -> None:
         oof_cache["v4_uniform"][t] = (u_oof_lp, u_oof_slp)
         dev_cache["v4_uniform"][t] = (u_dev_lp, u_dev_slp)
 
-        # Shared meta features
-        X_oof = build_meta_features(oof_lps, trows_surf)
-        X_oof_sw = build_meta_features(oof_slps, swap_rows(trows_surf))
-        X_dev = build_meta_features(dev_lps, drows_surf)
-        X_dev_sw = build_meta_features(dev_slps, swap_rows(drows_surf))
+        # Shared grouped equivariant meta features
+        X_oof = build_meta_features_v4(oof_lps, sel_names, trows_surf)
+        X_oof_sw = build_meta_features_v4(oof_slps, sel_names, swap_rows(trows_surf))
+        X_dev = build_meta_features_v4(dev_lps, sel_names, drows_surf)
+        X_dev_sw = build_meta_features_v4(dev_slps, sel_names, swap_rows(drows_surf))
 
         y_oof_sw = REV_PERM_ARR[y_oof]
         sw_orig = np.ones(len(y_oof), dtype=np.float64)
         sw_swap = np.where(y_oof == NEG, 0.35, 1.0)
+        X_all_sym = np.concatenate([X_oof, X_oof_sw], axis=0)
+        y_all_sym = np.concatenate([y_oof, y_oof_sw], axis=0)
+        w_all_sym = np.concatenate([sw_orig, sw_swap], axis=0)
 
         # 2. v4_oof_meta_stack
         best_c, best_nll = 0.05, 1e9
@@ -443,9 +584,6 @@ def main() -> None:
             clf.fit(sc.transform(X_tr), y_tr, sample_weight=w_tr)
             ms_oof_lp[va] = log_softmax_np(clf.decision_function(sc.transform(X_oof[va])))
             ms_oof_slp[va] = log_softmax_np(clf.decision_function(sc.transform(X_oof_sw[va])))
-        X_all_sym = np.concatenate([X_oof, X_oof_sw], axis=0)
-        y_all_sym = np.concatenate([y_oof, y_oof_sw], axis=0)
-        w_all_sym = np.concatenate([sw_orig, sw_swap], axis=0)
         sc_sym = StandardScaler().fit(X_all_sym)
         clf_sym = LogisticRegression(C=best_cs, max_iter=1000)
         clf_sym.fit(sc_sym.transform(X_all_sym), y_all_sym, sample_weight=w_all_sym)
@@ -459,7 +597,7 @@ def main() -> None:
             "dev_indep": eval_preds("dev", t, drows, decode(drows, ms_dev_lp, "indep")),
             "dev_selfswap": eval_preds("dev", t, drows, decode_selfswap(drows, ms_dev_lp, ms_dev_slp)),
         }
-        deploy_candidates["v4_oof_meta_sym"][t] = {
+        ms_sub_cfg = {
             "strategy": "meta_stack",
             "families": sel_names,
             "scaler_mean": sc_sym.mean_.tolist(),
@@ -467,10 +605,11 @@ def main() -> None:
             "coef": clf_sym.coef_.tolist(),
             "intercept": clf_sym.intercept_.tolist(),
         }
+        deploy_candidates["v4_oof_meta_sym"][t] = dict(ms_sub_cfg)
         oof_cache["v4_oof_meta_sym"][t] = (ms_oof_lp, ms_oof_slp)
         dev_cache["v4_oof_meta_sym"][t] = (ms_dev_lp, ms_dev_slp)
 
-        # 4. v4_oof_two_stage_sym (Stage 1 binary is_rev vs NEG + Stage 2 3-class EQ/FWD/BWD)
+        # 4. v4_oof_two_stage_sym
         y_rev = (y_oof != NEG).astype(np.int64)
         y_all_rev = np.concatenate([y_rev, y_rev], axis=0)
         best_c1, best_nll1 = 0.05, 1e9
@@ -515,7 +654,6 @@ def main() -> None:
             tr = folds_arr != f
             va = folds_arr == f
             tr_rev = tr & rev_mask_all
-
             X_tr1 = np.concatenate([X_oof[tr], X_oof_sw[tr]], axis=0)
             y_tr1 = np.concatenate([y_rev[tr], y_rev[tr]], axis=0)
             w_tr1 = np.concatenate([sw_orig[tr], sw_swap[tr]], axis=0)
@@ -539,20 +677,17 @@ def main() -> None:
         sc1_full = StandardScaler().fit(X_all_sym)
         clf1_full = LogisticRegression(C=best_c1, max_iter=1000)
         clf1_full.fit(sc1_full.transform(X_all_sym), y_all_rev, sample_weight=w_all_sym)
-
         X_all_rev2 = np.concatenate([X_oof[rev_mask_all], X_oof_sw[rev_mask_all]], axis=0)
         y_all_rev2 = np.concatenate([y_oof[rev_mask_all], y_oof_sw[rev_mask_all]], axis=0)
         sc2_full = StandardScaler().fit(X_all_rev2)
         clf2_full = LogisticRegression(C=best_c2, max_iter=1000)
         clf2_full.fit(sc2_full.transform(X_all_rev2), y_all_rev2)
-
         p1_dev = sigmoid_np(clf1_full.decision_function(sc1_full.transform(X_dev)))
         p1_dev_sw = sigmoid_np(clf1_full.decision_function(sc1_full.transform(X_dev_sw)))
         p3_dev = np.exp(log_softmax_np(clf2_full.decision_function(sc2_full.transform(X_dev))))
         p3_dev_sw = np.exp(log_softmax_np(clf2_full.decision_function(sc2_full.transform(X_dev_sw))))
         ts_dev_lp = combine_two_stage(p1_dev, p3_dev)
         ts_dev_slp = combine_two_stage(p1_dev_sw, p3_dev_sw)
-
         strategies["v4_oof_two_stage_sym"]["tracks"][t] = {
             "C1": best_c1,
             "C2": best_c2,
@@ -562,7 +697,7 @@ def main() -> None:
             "dev_indep": eval_preds("dev", t, drows, decode(drows, ts_dev_lp, "indep")),
             "dev_selfswap": eval_preds("dev", t, drows, decode_selfswap(drows, ts_dev_lp, ts_dev_slp)),
         }
-        deploy_candidates["v4_oof_two_stage_sym"][t] = {
+        ts_sub_cfg = {
             "strategy": "two_stage_sym",
             "families": sel_names,
             "scaler1_mean": sc1_full.mean_.tolist(),
@@ -574,10 +709,13 @@ def main() -> None:
             "coef2": clf2_full.coef_.tolist(),
             "intercept2": clf2_full.intercept_.tolist(),
         }
+        deploy_candidates["v4_oof_two_stage_sym"][t] = dict(ts_sub_cfg)
         oof_cache["v4_oof_two_stage_sym"][t] = (ts_oof_lp, ts_oof_slp)
         dev_cache["v4_oof_two_stage_sym"][t] = (ts_dev_lp, ts_dev_slp)
 
-        # 5. v4_oof_lgbm_sym (optional LightGBM regularized shallow trees)
+        # 5. v4_oof_lgbm_sym (when lightgbm is available)
+        sub_names = ["v4_oof_meta_sym", "v4_oof_two_stage_sym"]
+        sub_cfgs = {"v4_oof_meta_sym": ms_sub_cfg, "v4_oof_two_stage_sym": ts_sub_cfg}
         if lgb is not None:
             lgb_params = dict(
                 objective="multiclass",
@@ -619,13 +757,84 @@ def main() -> None:
                 "dev_indep": eval_preds("dev", t, drows, decode(drows, lgb_dev_lp, "indep")),
                 "dev_selfswap": eval_preds("dev", t, drows, decode_selfswap(drows, lgb_dev_lp, lgb_dev_slp)),
             }
-            deploy_candidates["v4_oof_lgbm_sym"][t] = {
+            lgb_sub_cfg = {
                 "strategy": "lgbm_sym",
                 "families": sel_names,
                 "lgbm_model_str": clf_l_full.booster_.model_to_string(),
             }
+            deploy_candidates["v4_oof_lgbm_sym"][t] = dict(lgb_sub_cfg)
             oof_cache["v4_oof_lgbm_sym"][t] = (lgb_oof_lp, lgb_oof_slp)
             dev_cache["v4_oof_lgbm_sym"][t] = (lgb_dev_lp, lgb_dev_slp)
+            sub_names.append("v4_oof_lgbm_sym")
+            sub_cfgs["v4_oof_lgbm_sym"] = lgb_sub_cfg
+
+        # 6. v4_oof_meta_blend_sym (nested OOF-NLL convex blend)
+        sub_oof_ps = [np.exp(oof_cache[sn][t][0]) for sn in sub_names]
+        sub_oof_sps = [np.exp(oof_cache[sn][t][1]) for sn in sub_names]
+        sub_dev_ps = [np.exp(dev_cache[sn][t][0]) for sn in sub_names]
+        sub_dev_sps = [np.exp(dev_cache[sn][t][1]) for sn in sub_names]
+
+        mb_oof_lp = np.zeros_like(u_oof_lp)
+        mb_oof_slp = np.zeros_like(u_oof_slp)
+        for f in range(5):
+            tr = folds_arr != f
+            va = folds_arr == f
+            wf = optimize_weights_val([p[tr] for p in sub_oof_ps], y_oof[tr])
+            mb_oof_lp[va] = probs_to_logp(sum(wi * p[va] for wi, p in zip(wf, sub_oof_ps)))
+            mb_oof_slp[va] = probs_to_logp(sum(wi * p[va] for wi, p in zip(wf, sub_oof_sps)))
+        w_mb_full = optimize_weights_val(sub_oof_ps, y_oof)
+        mb_dev_lp = probs_to_logp(sum(wi * p for wi, p in zip(w_mb_full, sub_dev_ps)))
+        mb_dev_slp = probs_to_logp(sum(wi * p for wi, p in zip(w_mb_full, sub_dev_sps)))
+        strategies["v4_oof_meta_blend_sym"]["tracks"][t] = {
+            "families": sel_names,
+            "blend_weights": {sn: round(float(wi), 4) for sn, wi in zip(sub_names, w_mb_full)},
+            "oof_indep": eval_preds("train", t, trows, decode(trows, mb_oof_lp, "indep")),
+            "oof_selfswap": eval_preds("train", t, trows, decode_selfswap(trows, mb_oof_lp, mb_oof_slp)),
+            "dev_indep": eval_preds("dev", t, drows, decode(drows, mb_dev_lp, "indep")),
+            "dev_selfswap": eval_preds("dev", t, drows, decode_selfswap(drows, mb_dev_lp, mb_dev_slp)),
+        }
+        mb_cfg = {
+            "strategy": "meta_blend_sym",
+            "families": sel_names,
+            "blend_weights": {sn: round(float(wi), 6) for sn, wi in zip(sub_names, w_mb_full)},
+            "sub_strategies": sub_cfgs,
+        }
+        deploy_candidates["v4_oof_meta_blend_sym"][t] = dict(mb_cfg)
+        oof_cache["v4_oof_meta_blend_sym"][t] = (mb_oof_lp, mb_oof_slp)
+        dev_cache["v4_oof_meta_blend_sym"][t] = (mb_dev_lp, mb_dev_slp)
+
+        # 7 & 8. Symmetric 2-param OOF logit bias calibration (strictly nested CV!)
+        for base_sn, cal_sn in (
+            ("v4_oof_meta_sym", "v4_oof_meta_sym_cal"),
+            ("v4_oof_meta_blend_sym", "v4_oof_meta_blend_sym_cal"),
+        ):
+            b_oof_lp, b_oof_slp = oof_cache[base_sn][t]
+            b_dev_lp, b_dev_slp = dev_cache[base_sn][t]
+            c_oof_lp = np.zeros_like(b_oof_lp)
+            c_oof_slp = np.zeros_like(b_oof_slp)
+            for f in range(5):
+                tr_idx = np.where(folds_arr != f)[0]
+                va_idx = np.where(folds_arr == f)[0]
+                tr_rows = [trows[i] for i in tr_idx]
+                bias_f = fit_sym_bias_oof(b_oof_lp[tr_idx], tr_rows, y_oof[tr_idx])
+                c_oof_lp[va_idx] = apply_sym_bias(b_oof_lp[va_idx], bias_f)
+                c_oof_slp[va_idx] = apply_sym_bias(b_oof_slp[va_idx], bias_f)
+            bias_full = fit_sym_bias_oof(b_oof_lp, trows, y_oof)
+            c_dev_lp = apply_sym_bias(b_dev_lp, bias_full)
+            c_dev_slp = apply_sym_bias(b_dev_slp, bias_full)
+            strategies[cal_sn]["tracks"][t] = {
+                "families": sel_names,
+                "sym_bias": bias_full,
+                "oof_indep": eval_preds("train", t, trows, decode(trows, c_oof_lp, "indep")),
+                "oof_selfswap": eval_preds("train", t, trows, decode_selfswap(trows, c_oof_lp, c_oof_slp)),
+                "dev_indep": eval_preds("dev", t, drows, decode(drows, c_dev_lp, "indep")),
+                "dev_selfswap": eval_preds("dev", t, drows, decode_selfswap(drows, c_dev_lp, c_dev_slp)),
+            }
+            cal_cfg = dict(deploy_candidates[base_sn][t])
+            cal_cfg["sym_bias"] = bias_full
+            deploy_candidates[cal_sn][t] = cal_cfg
+            oof_cache[cal_sn][t] = (c_oof_lp, c_oof_slp)
+            dev_cache[cal_sn][t] = (c_dev_lp, c_dev_slp)
 
         for sn in cand_list:
             deploy_candidates[sn][t]["models"] = [
@@ -721,6 +930,7 @@ def main() -> None:
         "families": fam_summary,
         "strategies": strategies,
         "bootstrap": bootstrap,
+        "feature_mode": "v4_grouped",
         "surface_mt_cache_name": mt_cache_path.name if mt_cache else None,
         "lightgbm_available": lgb is not None,
     }
@@ -753,10 +963,29 @@ def main() -> None:
             di, ds = sd["dev_avg"]["indep"], sd["dev_avg"]["selfswap"]
             sel_oof = 0.5 * (oi["weighted_f1"] + oi["hard_cons"])
             print(
-                f"  {sn:22s} OOF_sel={100*sel_oof:.2f} OOF_ind={100*oi['weighted_f1']:.2f}/{100*oi['hard_cons']:.2f} | "
+                f"  {sn:26s} OOF_sel={100*sel_oof:.2f} OOF_ind={100*oi['weighted_f1']:.2f}/{100*oi['hard_cons']:.2f} | "
                 f"DEV_ind={100*di['weighted_f1']:.2f}/{100*di['soft_cons']:.2f}/{100*di['hard_cons']:.2f} | "
                 f"DEV_ss={100*ds['weighted_f1']:.2f}/{100*ds['soft_cons']:.2f}/{100*ds['hard_cons']:.2f}"
             )
+
+    win_sd = strategies["v4_winner"]
+    if "dev_avg" in win_sd:
+        di = win_sd["dev_avg"]["indep"]
+        ds = win_sd["dev_avg"]["selfswap"]
+        print("\n=== TARGET GAP SUMMARY (vs v3 & clean Top-3 goal) ===")
+        print(
+            f"  INDEP    : {100*di['weighted_f1']:.2f} / {100*di['soft_cons']:.2f} / {100*di['hard_cons']:.2f} "
+            f"| vs v3 ({100*di['weighted_f1']-V3_REF_INDEP[0]:+.2f} F1, {100*di['hard_cons']-V3_REF_INDEP[2]:+.2f} Hard) "
+            f"| gap to Top-3 ({TOP3_TARGET_F1:.1f}/{TOP3_TARGET_HARD:.1f}): "
+            f"{100*di['weighted_f1']-TOP3_TARGET_F1:+.2f} F1, {100*di['hard_cons']-TOP3_TARGET_HARD:+.2f} Hard"
+        )
+        print(
+            f"  SELFSWAP : {100*ds['weighted_f1']:.2f} / {100*ds['soft_cons']:.2f} / {100*ds['hard_cons']:.2f} "
+            f"| vs v3 ({100*ds['weighted_f1']-V3_REF_SS[0]:+.2f} F1, {100*ds['hard_cons']-V3_REF_SS[2]:+.2f} Hard) "
+            f"| gap to Top-3 ({TOP3_TARGET_F1:.1f}/{TOP3_TARGET_HARD:.1f}): "
+            f"{100*ds['weighted_f1']-TOP3_TARGET_F1:+.2f} F1, {100*ds['hard_cons']-TOP3_TARGET_HARD:+.2f} Hard"
+        )
+
     if export_dir is not None:
         print(f"[stack_v4] exported strictly-OOF teacher self-swap CSVs -> {export_dir}", flush=True)
     print(f"Saved {out_summary_p} and {out_best_p}", flush=True)
