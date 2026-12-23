@@ -18,8 +18,9 @@ import sys
 import zipfile
 from pathlib import Path
 
-os.environ.setdefault("HF_HOME", r"D:\SemEval\hf_cache")
-os.environ.setdefault("HUGGINGFACE_HUB_CACHE", r"D:\SemEval\hf_cache\hub")
+if os.name == "nt":
+    os.environ.setdefault("HF_HOME", r"D:\SemEval\hf_cache")
+    os.environ.setdefault("HUGGINGFACE_HUB_CACHE", r"D:\SemEval\hf_cache\hub")
 
 import numpy as np
 import torch
@@ -195,7 +196,16 @@ def main() -> None:
 
     if args.phase == "final":
         has_llm = any(any(k in bm.lower() for k in ("qwen", "llama", "latxa", "mistral", "gemma")) for bm in used_base_models)
+        has_enc = any(not any(k in bm.lower() for k in ("qwen", "llama", "latxa", "mistral", "gemma")) for bm in used_base_models)
         has_meta = any(cfg["tracks"][t]["strategy"] == "meta_stack" for t in args.tracks)
+        arch_parts = []
+        if has_enc:
+            arch_parts.append("encoder-only")
+        if has_llm:
+            arch_parts.append("decoder-only")
+        if used_mt:
+            arch_parts.append("encoder-decoder")
+        arch_family = " + ".join(arch_parts) if arch_parts else "encoder-only"
         parts = ["encoders/cross-encoder"]
         if has_llm:
             parts.append("QLoRA LLM")
@@ -211,6 +221,9 @@ def main() -> None:
         desc = (
             f"Team: {args.team_name}\n"
             f"Contact: {args.contact_email}\n"
+            f"Access regime: open-weight (hybrid/ensemble)\n"
+            f"Architecture family: {arch_family}\n"
+            f"External data use: public data (NLI/MT pretraining inside public Hugging Face checkpoints only; no PhrasIS)\n"
             f"System type: {sys_type}\n"
             f"Decoding mode: {args.mode}\n"
             f"Models: {', '.join(all_models)}\n"

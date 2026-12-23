@@ -16,8 +16,9 @@ import os
 import time
 from pathlib import Path
 
-os.environ.setdefault("HF_HOME", r"D:\SemEval\hf_cache")
-os.environ.setdefault("HUGGINGFACE_HUB_CACHE", r"D:\SemEval\hf_cache\hub")
+if os.name == "nt":
+    os.environ.setdefault("HF_HOME", r"D:\SemEval\hf_cache")
+    os.environ.setdefault("HUGGINGFACE_HUB_CACHE", r"D:\SemEval\hf_cache\hub")
 
 import torch
 from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
