@@ -1,0 +1,97 @@
+{
+  "nllb-mt": {
+    "ok": true,
+    "model": "facebook/nllb-200-distilled-1.3B",
+    "peak_vram_gb": 2.65,
+    "elapsed_s": 279.2,
+    "samples": {
+      "es|||Un perro blanco": "A white dog.",
+      "es|||en la muerte de Bhutto": "in Bhutto's death",
+      "es|||como asesor de seguridad nacional": "as national security advisor",
+      "eu|||emakume saudiarrak": "Saudi women.",
+      "eu|||igerileku baten aurrean": "In front of a swimming pool.",
+      "eu|||segurtasun nazionaleko aholkulari gisa": "As national security advisor."
+    }
+  },
+  "deberta-large-tasksource": {
+    "ok": true,
+    "model": "sileod/deberta-v3-large-tasksource-nli",
+    "precision": "bf16",
+    "micro_bs": 8,
+    "grad_ckpt": true,
+    "peak_vram_gb": 5.62,
+    "sec_per_step": 5.471,
+    "losses": [
+      1.5116,
+      1.4677
+    ],
+    "grad_norms": [
+      9.4865,
+      8.7664
+    ],
+    "load_plus_test_s": 132.7
+  },
+  "mdeberta-tasksource": {
+    "ok": true,
+    "model": "sileod/mdeberta-v3-base-tasksource-nli",
+    "precision": "bf16",
+    "micro_bs": 16,
+    "grad_ckpt": false,
+    "peak_vram_gb": 2.51,
+    "sec_per_step": 0.633,
+    "losses": [
+      1.6209,
+      1.4682
+    ],
+    "grad_norms": [
+      9.7403,
+      9.5366
+    ],
+    "load_plus_test_s": 107.0
+  },
+  "roberta-large-nli": {
+    "ok": true,
+    "model": "ynie/roberta-large-snli_mnli_fever_anli_R1_R2_R3-nli",
+    "precision": "bf16",
+    "micro_bs": 8,
+    "grad_ckpt": true,
+    "peak_vram_gb": 5.31,
+    "sec_per_step": 0.663,
+    "losses": [
+      1.517,
+      1.5015
+    ],
+    "grad_norms": [
+      12.2503,
+      14.9537
+    ],
+    "load_plus_test_s": 122.2
+  },
+  "qwen-llm-v3": {
+    "ok": true,
+    "model": "Qwen/Qwen2.5-3B-Instruct",
+    "micro_bs": 8,
+    "max_len": 192,
+    "letter_ids": {
+      "A": 32,
+      "B": 33,
+      "C": 34,
+      "D": 35
+    },
+    "lora_delta": 0.040854,
+    "peak_vram_gb": 3.73,
+    "sec_per_step": 1.164,
+    "losses": [
+      1.7265,
+      2.1361
+    ],
+    "grad_norms": [
+      98.4056,
+      79.0516
+    ],
+    "load_plus_test_s": 18.2
+  },
+  "latxa-8b-v3": {
+    "ok": false
+  }
+}

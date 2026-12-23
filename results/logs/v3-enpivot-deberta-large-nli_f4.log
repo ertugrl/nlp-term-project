@@ -1,0 +1,10 @@
+Some weights of DebertaV2ForSequenceClassification were not initialized from the model checkpoint at MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli and are newly initialized because the shapes did not match:
+- classifier.bias: found shape torch.Size([3]) in the checkpoint and torch.Size([4]) in the model instantiated
+- classifier.weight: found shape torch.Size([3, 1024]) in the checkpoint and torch.Size([4, 1024]) in the model instantiated
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[train_v3] run=v3-enpivot-deberta-large-nli_f4 fold=4/5 model=MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli en_pivot=True llrd=0.92 fit=8448 steps=1072 cons=js:0.25(w1) aux=0.15 aug_neg=0.35
+{"epoch": 1, "ce": 0.9949544666946601, "cons": 0.0, "aux": 0.47923047459031, "val_mean_weighted_f1": 0.7816293992080987, "val_mean_hard_cons": 0.7916666666666666, "val_select_score": 0.7866480329373826, "peak_vram_gb": 5.69, "elapsed_s": 402.3}
+{"epoch": 2, "ce": 0.5825903106386922, "cons": 0.02221576055634878, "aux": 0.2572671966531586, "val_mean_weighted_f1": 0.8231132433149261, "val_mean_hard_cons": 0.8203125, "val_select_score": 0.8217128716574631, "peak_vram_gb": 5.69, "elapsed_s": 854.5}
+{"epoch": 3, "ce": 0.4204500396544121, "cons": 0.019502673070644634, "aux": 0.15660833554474937, "val_mean_weighted_f1": 0.8307250053748728, "val_mean_hard_cons": 0.8307291666666666, "val_select_score": 0.8307270860207697, "peak_vram_gb": 5.69, "elapsed_s": 1314.0}
+{"epoch": 4, "ce": 0.35859573405420014, "cons": 0.015325087203068324, "aux": 0.11924763070028849, "val_mean_weighted_f1": 0.8365567547739822, "val_mean_hard_cons": 0.8333333333333334, "val_select_score": 0.8349450440536578, "peak_vram_gb": 5.69, "elapsed_s": 1775.0}
+done: v3-enpivot-deberta-large-nli_f4 ep=4 dev_ind=77.5/77.9 dev_ss=77.7/81.2 peak=5.69GB 1805.0s

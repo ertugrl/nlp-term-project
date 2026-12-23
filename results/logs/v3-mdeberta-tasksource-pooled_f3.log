@@ -1,0 +1,11 @@
+Some weights of DebertaV2ForSequenceClassification were not initialized from the model checkpoint at sileod/mdeberta-v3-base-tasksource-nli and are newly initialized because the shapes did not match:
+- classifier.bias: found shape torch.Size([3]) in the checkpoint and torch.Size([4]) in the model instantiated
+- classifier.weight: found shape torch.Size([3, 768]) in the checkpoint and torch.Size([4, 768]) in the model instantiated
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[train_v3] run=v3-mdeberta-tasksource-pooled_f3 fold=3/5 model=sileod/mdeberta-v3-base-tasksource-nli en_pivot=False llrd=0.95 fit=25344 steps=3960 cons=js:0.25(w1) aux=0.15 aug_neg=0.35
+{"epoch": 1, "ce": 0.9741972925875223, "cons": 0.0, "aux": 0.44011683464802875, "val_mean_weighted_f1": 0.750321927518595, "val_mean_hard_cons": 0.7732747395833334, "val_select_score": 0.7617983335509642, "peak_vram_gb": 3.16, "elapsed_s": 201.8}
+{"epoch": 2, "ce": 0.4191840898828826, "cons": 0.029284870032705555, "aux": 0.15267859726104735, "val_mean_weighted_f1": 0.7690698577614059, "val_mean_hard_cons": 0.77978515625, "val_select_score": 0.774427507005703, "peak_vram_gb": 3.16, "elapsed_s": 418.4}
+{"epoch": 3, "ce": 0.27354343406705545, "cons": 0.016480706139283038, "aux": 0.05082942450929414, "val_mean_weighted_f1": 0.7674505278220806, "val_mean_hard_cons": 0.7877604166666666, "val_select_score": 0.7776054722443736, "peak_vram_gb": 3.18, "elapsed_s": 634.5}
+{"epoch": 4, "ce": 0.23112555466253648, "cons": 0.007339069712534091, "aux": 0.022109778075404887, "val_mean_weighted_f1": 0.7773084365639261, "val_mean_hard_cons": 0.7991536458333334, "val_select_score": 0.7882310411986297, "peak_vram_gb": 3.18, "elapsed_s": 851.9}
+{"epoch": 5, "ce": 0.2216322144700421, "cons": 0.005115767654231861, "aux": 0.015864795480585524, "val_mean_weighted_f1": 0.7724985820217152, "val_mean_hard_cons": 0.7906901041666666, "val_select_score": 0.781594343094191, "peak_vram_gb": 3.18, "elapsed_s": 1069.4}
+done: v3-mdeberta-tasksource-pooled_f3 ep=4 dev_ind=75.6/76.5 dev_ss=75.7/78.7 peak=3.18GB 1084.9s

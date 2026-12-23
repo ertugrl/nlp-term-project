@@ -1,0 +1,10 @@
+Some weights of DebertaV2ForSequenceClassification were not initialized from the model checkpoint at sileod/deberta-v3-large-tasksource-nli and are newly initialized because the shapes did not match:
+- classifier.bias: found shape torch.Size([3]) in the checkpoint and torch.Size([4]) in the model instantiated
+- classifier.weight: found shape torch.Size([3, 1024]) in the checkpoint and torch.Size([4, 1024]) in the model instantiated
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[train_v3] run=v3-enpivot-deberta-large-tasksource_f4 fold=4/5 model=sileod/deberta-v3-large-tasksource-nli en_pivot=True llrd=0.92 fit=8448 steps=1072 cons=js:0.25(w1) aux=0.15 aug_neg=0.35
+{"epoch": 1, "ce": 0.9602499932829124, "cons": 0.0, "aux": 0.4566383952997736, "val_mean_weighted_f1": 0.7972638340017779, "val_mean_hard_cons": 0.7786458333333334, "val_select_score": 0.7879548336675557, "peak_vram_gb": 5.69, "elapsed_s": 455.5}
+{"epoch": 2, "ce": 0.5330632700890052, "cons": 0.02186374054133286, "aux": 0.24210958149071946, "val_mean_weighted_f1": 0.8158578826155892, "val_mean_hard_cons": 0.8059895833333334, "val_select_score": 0.8109237329744613, "peak_vram_gb": 5.69, "elapsed_s": 910.8}
+{"epoch": 3, "ce": 0.3895688174145945, "cons": 0.017390967228663855, "aux": 0.14635791086106933, "val_mean_weighted_f1": 0.8192523216233929, "val_mean_hard_cons": 0.8059895833333334, "val_select_score": 0.8126209524783632, "peak_vram_gb": 5.69, "elapsed_s": 1371.5}
+{"epoch": 4, "ce": 0.3314824561342833, "cons": 0.01257479663892499, "aux": 0.1105183475153505, "val_mean_weighted_f1": 0.8197425255470948, "val_mean_hard_cons": 0.8020833333333334, "val_select_score": 0.8109129294402141, "peak_vram_gb": 5.69, "elapsed_s": 1825.0}
+done: v3-enpivot-deberta-large-tasksource_f4 ep=3 dev_ind=77.2/76.0 dev_ss=77.4/79.5 peak=5.69GB 1854.7s

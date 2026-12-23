@@ -1,0 +1,9 @@
+Some weights of XLMRobertaForSequenceClassification were not initialized from the model checkpoint at BAAI/bge-reranker-v2-m3 and are newly initialized because the shapes did not match:
+- classifier.out_proj.bias: found shape torch.Size([1]) in the checkpoint and torch.Size([4]) in the model instantiated
+- classifier.out_proj.weight: found shape torch.Size([1, 1024]) in the checkpoint and torch.Size([4, 1024]) in the model instantiated
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[train_v3] run=v3-bge-m3-pooled_f2 fold=2/5 model=BAAI/bge-reranker-v2-m3 en_pivot=False llrd=0.92 fit=25344 steps=2376 cons=js:0.25(w1) aux=0.15 aug_neg=0.35
+{"epoch": 1, "ce": 0.9338521634774151, "cons": 0.0, "aux": 0.43088255597471325, "val_mean_weighted_f1": 0.7457211085728092, "val_mean_hard_cons": 0.7750651041666666, "val_select_score": 0.7603931063697379, "peak_vram_gb": 6.29, "elapsed_s": 791.5}
+{"epoch": 2, "ce": 0.46795309425773796, "cons": 0.03107681129099225, "aux": 0.17638794471882518, "val_mean_weighted_f1": 0.7714483076304574, "val_mean_hard_cons": 0.78515625, "val_select_score": 0.7783022788152287, "peak_vram_gb": 6.29, "elapsed_s": 1593.4}
+{"epoch": 3, "ce": 0.3558214807299652, "cons": 0.025412980147393682, "aux": 0.10571540932222787, "val_mean_weighted_f1": 0.7756852714094304, "val_mean_hard_cons": 0.7786458333333334, "val_select_score": 0.7771655523713819, "peak_vram_gb": 6.3, "elapsed_s": 2391.4}
+done: v3-bge-m3-pooled_f2 ep=2 dev_ind=75.1/74.7 dev_ss=75.6/79.1 peak=6.30GB 2415.5s

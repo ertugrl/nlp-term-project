@@ -1,0 +1,12 @@
+Some weights of the model checkpoint at joeddav/xlm-roberta-large-xnli were not used when initializing XLMRobertaForSequenceClassification: ['roberta.pooler.dense.bias', 'roberta.pooler.dense.weight']
+- This IS expected if you are initializing XLMRobertaForSequenceClassification from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing XLMRobertaForSequenceClassification from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Some weights of XLMRobertaForSequenceClassification were not initialized from the model checkpoint at joeddav/xlm-roberta-large-xnli and are newly initialized because the shapes did not match:
+- classifier.out_proj.bias: found shape torch.Size([3]) in the checkpoint and torch.Size([4]) in the model instantiated
+- classifier.out_proj.weight: found shape torch.Size([3, 1024]) in the checkpoint and torch.Size([4, 1024]) in the model instantiated
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[train_v3] run=v3-xlmr-large-xnli-pooled_f4 fold=4/5 model=joeddav/xlm-roberta-large-xnli en_pivot=False llrd=0.92 fit=25344 steps=2376 cons=js:0.25(w1) aux=0.15 aug_neg=0.35
+{"epoch": 1, "ce": 0.9448632906294532, "cons": 0.0, "aux": 0.44437341026566696, "val_mean_weighted_f1": 0.7668209365443552, "val_mean_hard_cons": 0.7654622395833334, "val_select_score": 0.7661415880638442, "peak_vram_gb": 6.16, "elapsed_s": 784.2}
+{"epoch": 2, "ce": 0.5282828670672395, "cons": 0.0382581152127864, "aux": 0.2051970897829795, "val_mean_weighted_f1": 0.7760254941573166, "val_mean_hard_cons": 0.7970377604166666, "val_select_score": 0.7865316272869916, "peak_vram_gb": 6.16, "elapsed_s": 1579.4}
+{"epoch": 3, "ce": 0.41161187125765014, "cons": 0.03202472719031085, "aux": 0.13441207762713533, "val_mean_weighted_f1": 0.7835647359634282, "val_mean_hard_cons": 0.7898763020833334, "val_select_score": 0.7867205190233808, "peak_vram_gb": 6.17, "elapsed_s": 2377.9}
+done: v3-xlmr-large-xnli-pooled_f4 ep=3 dev_ind=77.6/78.8 dev_ss=78.3/82.8 peak=6.17GB 2401.3s

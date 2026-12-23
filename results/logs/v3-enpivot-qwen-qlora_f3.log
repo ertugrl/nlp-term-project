@@ -1,0 +1,8 @@
+D:\SemEval\repo\.venv\Lib\site-packages\peft\import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.48.3. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:21<00:21, 21.61s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:34<00:00, 16.62s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:34<00:00, 17.37s/it]
+D:\SemEval\repo\.venv\Lib\site-packages\peft\utils\other.py:215: FutureWarning: `gradient_checkpointing_kwargs` is deprecated and will be removed in v1.2. Use `activation_checkpointing_kwargs` instead.
+  warnings.warn(
+[train_llm_v3] run=v3-enpivot-qwen-qlora_f3 fold=3/5 model=Qwen/Qwen2.5-3B-Instruct letter_ids={'A': 32, 'B': 33, 'C': 34, 'D': 35} fit=8448 steps=268 micro_bs=8 bs=32 sub_t4=1.0 en_pivot=True
+{"epoch": 1, "ce": 0.8098024260096189, "cons": 0.04223397587189915, "lora_delta": 0.337392, "val_mean_weighted_f1": 0.7572898453637364, "val_mean_hard_cons": 0.7265625, "val_select_score": 0.7419261726818682, "peak_vram_gb": 4.02, "elapsed_s": 1611.3}
+done: v3-enpivot-qwen-qlora_f3 ep=1 dev_ind=77.6/73.7 dev_ss=78.1/80.0 peak=4.02GB 2742.1s

@@ -1,0 +1,13 @@
+Some weights of the model checkpoint at ynie/roberta-large-snli_mnli_fever_anli_R1_R2_R3-nli were not used when initializing RobertaForSequenceClassification: ['roberta.pooler.dense.bias', 'roberta.pooler.dense.weight']
+- This IS expected if you are initializing RobertaForSequenceClassification from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing RobertaForSequenceClassification from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Some weights of RobertaForSequenceClassification were not initialized from the model checkpoint at ynie/roberta-large-snli_mnli_fever_anli_R1_R2_R3-nli and are newly initialized because the shapes did not match:
+- classifier.out_proj.weight: found shape torch.Size([3, 1024]) in the checkpoint and torch.Size([4, 1024]) in the model instantiated
+- classifier.out_proj.bias: found shape torch.Size([3]) in the checkpoint and torch.Size([4]) in the model instantiated
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[train_v3] run=v3-enpivot-roberta-large-nli_f2 fold=2/5 model=ynie/roberta-large-snli_mnli_fever_anli_R1_R2_R3-nli en_pivot=True llrd=0.92 fit=8448 steps=1072 cons=js:0.25(w1) aux=0.15 aug_neg=0.35
+{"epoch": 1, "ce": 0.9891077430448799, "cons": 0.0, "aux": 0.5109132850977862, "val_mean_weighted_f1": 0.7691555620560382, "val_mean_hard_cons": 0.7356770833333334, "val_select_score": 0.7524163226946858, "peak_vram_gb": 5.39, "elapsed_s": 254.5}
+{"epoch": 2, "ce": 0.6085491014820488, "cons": 0.035999144322170905, "aux": 0.27336662976895404, "val_mean_weighted_f1": 0.8008803551204092, "val_mean_hard_cons": 0.8059895833333334, "val_select_score": 0.8034349692268713, "peak_vram_gb": 5.39, "elapsed_s": 512.9}
+{"epoch": 3, "ce": 0.47148042388545586, "cons": 0.027622090763646984, "aux": 0.19181841627514662, "val_mean_weighted_f1": 0.7953191885721701, "val_mean_hard_cons": 0.8111979166666666, "val_select_score": 0.8032585526194184, "peak_vram_gb": 5.39, "elapsed_s": 772.6}
+{"epoch": 4, "ce": 0.41796751350971384, "cons": 0.025567080058188096, "aux": 0.1583413845675986, "val_mean_weighted_f1": 0.7986026276208046, "val_mean_hard_cons": 0.8138020833333334, "val_select_score": 0.806202355477069, "peak_vram_gb": 5.39, "elapsed_s": 1029.9}
+done: v3-enpivot-roberta-large-nli_f2 ep=4 dev_ind=77.5/76.4 dev_ss=78.4/81.3 peak=5.39GB 1048.7s
