@@ -1,0 +1,14 @@
+Some weights of DebertaV2ForSequenceClassification were not initialized from the model checkpoint at MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli and are newly initialized because the shapes did not match:
+- classifier.bias: found shape torch.Size([3]) in the checkpoint and torch.Size([4]) in the model instantiated
+- classifier.weight: found shape torch.Size([3, 1024]) in the checkpoint and torch.Size([4, 1024]) in the model instantiated
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[train_v2] run=v2-deberta-large-nli_track1_s1 model=MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli device=cuda prec=bf16 fit=3168 (raw=2738) total_steps=792 micro_bs=8 bs=32 split=stratified aug_neg=0.5 cons=js:0.15(w1) aux=0.15 ls=0.05
+{"epoch": 1, "ce": 1.133406970913362, "cons": 0.0, "aux": 0.5527271362717705, "val_mean_weighted_f1": 0.8281739642831152, "val_mean_hard_cons": 0.8515625, "val_select_score": 0.8398682321415576, "peak_vram_gb": 6.18, "elapsed_s": 70.8}
+{"epoch": 2, "ce": 0.6267459664982978, "cons": 0.027916240575840943, "aux": 0.31352274336221847, "val_mean_weighted_f1": 0.8663454033455257, "val_mean_hard_cons": 0.875, "val_select_score": 0.8706727016727629, "peak_vram_gb": 6.18, "elapsed_s": 141.2}
+{"epoch": 3, "ce": 0.4368247849245866, "cons": 0.025331544173020644, "aux": 0.18146916418665587, "val_mean_weighted_f1": 0.855593447237088, "val_mean_hard_cons": 0.8515625, "val_select_score": 0.853577973618544, "peak_vram_gb": 6.18, "elapsed_s": 210.4}
+{"epoch": 4, "ce": 0.3103078545795547, "cons": 0.01315574308436492, "aux": 0.0929202005511733, "val_mean_weighted_f1": 0.8715784259275913, "val_mean_hard_cons": 0.8828125, "val_select_score": 0.8771954629637957, "peak_vram_gb": 6.19, "elapsed_s": 282.9}
+{"epoch": 5, "ce": 0.256999056635782, "cons": 0.0076041787577178, "aux": 0.04741390257358852, "val_mean_weighted_f1": 0.8715280841172902, "val_mean_hard_cons": 0.890625, "val_select_score": 0.881076542058645, "peak_vram_gb": 6.19, "elapsed_s": 355.3}
+{"epoch": 6, "ce": 0.23572315715930678, "cons": 0.004066015041212497, "aux": 0.030747252859814903, "val_mean_weighted_f1": 0.8771453366990422, "val_mean_hard_cons": 0.890625, "val_select_score": 0.883885168349521, "peak_vram_gb": 6.19, "elapsed_s": 426.8}
+{"epoch": 7, "ce": 0.2223421021769143, "cons": 0.0022136515771390723, "aux": 0.020397111527725227, "val_mean_weighted_f1": 0.8641865961931958, "val_mean_hard_cons": 0.8828125, "val_select_score": 0.8734995480965979, "peak_vram_gb": 6.19, "elapsed_s": 497.4}
+{"epoch": 8, "ce": 0.22129867286092103, "cons": 0.0034036485214730622, "aux": 0.016590594796162813, "val_mean_weighted_f1": 0.867839829600233, "val_mean_hard_cons": 0.8828125, "val_select_score": 0.8753261648001165, "peak_vram_gb": 6.19, "elapsed_s": 566.0}
+done: v2-deberta-large-nli_track1_s1 best_ep=6 dev_indep=84.3/83.4 dev_selfswap=84.0/85.6 peak=6.19GB 571.2s

@@ -1,0 +1,10 @@
+D:\SemEval\repo\.venv\Lib\site-packages\transformers\convert_slow_tokenizer.py:561: UserWarning: The sentencepiece tokenizer that you are converting to a fast tokenizer uses the byte fallback option which is not implemented in the fast tokenizers. In practice this means that the fast version of the tokenizer can produce unknown tokens whereas the sentencepiece version would have converted these unknown tokens into a sequence of byte tokens matching the original piece of text.
+  warnings.warn(
+Some weights of DebertaV2ForSequenceClassification were not initialized from the model checkpoint at microsoft/mdeberta-v3-base and are newly initialized: ['classifier.bias', 'classifier.weight', 'pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[train_v2] run=v2-mdeberta-cons03_track4_s1 model=microsoft/mdeberta-v3-base device=cuda prec=bf16 fit=16494 (raw=16494) total_steps=2120 micro_bs=16 bs=32 split=md5 aug_neg=0.0 cons=kl:0.3(w0) aux=0.0 ls=0.0
+{"epoch": 1, "ce": 0.9709049823852081, "cons": 0.07518351967490436, "aux": 0.0, "val_mean_weighted_f1": 0.7006089558097375, "val_mean_hard_cons": 0.7542372881355932, "val_select_score": 0.7006089558097375, "peak_vram_gb": 3.14, "elapsed_s": 61.2}
+{"epoch": 2, "ce": 0.3508468861018885, "cons": 0.10818985954491638, "aux": 0.0, "val_mean_weighted_f1": 0.7471985084929091, "val_mean_hard_cons": 0.8050847457627118, "val_select_score": 0.7471985084929091, "peak_vram_gb": 3.14, "elapsed_s": 122.6}
+{"epoch": 3, "ce": 0.13184655401723916, "cons": 0.07450705278945707, "aux": 0.0, "val_mean_weighted_f1": 0.7830324408056779, "val_mean_hard_cons": 0.8220338983050848, "val_select_score": 0.7830324408056779, "peak_vram_gb": 3.14, "elapsed_s": 179.7}
+{"epoch": 4, "ce": 0.051928129687165085, "cons": 0.04030271410214619, "aux": 0.0, "val_mean_weighted_f1": 0.7766294718551727, "val_mean_hard_cons": 0.8319209039548022, "val_select_score": 0.7766294718551727, "peak_vram_gb": 3.14, "elapsed_s": 240.4}
+done: v2-mdeberta-cons03_track4_s1 best_ep=3 dev_indep=72.1/71.6 dev_selfswap=72.3/74.4 peak=3.14GB 245.6s

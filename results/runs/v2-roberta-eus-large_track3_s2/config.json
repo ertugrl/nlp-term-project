@@ -1,0 +1,37 @@
+{
+  "model": "ixa-ehu/roberta-eus-euscrawl-large-cased",
+  "train_tracks": [
+    "track3"
+  ],
+  "eval_tracks": [
+    "track3"
+  ],
+  "run_name": "v2-roberta-eus-large_track3_s2",
+  "seed": 2,
+  "epochs": 8,
+  "lr": 1.5e-05,
+  "bs": 32,
+  "micro_bs": 8,
+  "max_len": 64,
+  "warmup": 0.1,
+  "wd": 0.01,
+  "split_mode": "stratified",
+  "precision": "bf16",
+  "grad_ckpt": true,
+  "train_embeddings": false,
+  "lora": false,
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "load_in_4bit": false,
+  "aug_neg_weight": 0.5,
+  "cons_lambda": 0.15,
+  "cons_type": "js",
+  "cons_warmup_epochs": 1,
+  "aux_weight": 0.15,
+  "label_smoothing": 0.05,
+  "lang_prefix": false,
+  "select_metric": "f1_hard",
+  "eval_bs": 128,
+  "save_model": true,
+  "save_dtype": "bf16"
+}

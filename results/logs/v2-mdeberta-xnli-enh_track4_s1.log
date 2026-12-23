@@ -1,0 +1,11 @@
+Some weights of DebertaV2ForSequenceClassification were not initialized from the model checkpoint at MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7 and are newly initialized because the shapes did not match:
+- classifier.bias: found shape torch.Size([3]) in the checkpoint and torch.Size([4]) in the model instantiated
+- classifier.weight: found shape torch.Size([3, 768]) in the checkpoint and torch.Size([4, 768]) in the model instantiated
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[train_v2] run=v2-mdeberta-xnli-enh_track4_s1 model=MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7 device=cuda prec=bf16 fit=19008 (raw=16428) total_steps=2970 micro_bs=16 bs=32 split=stratified aug_neg=0.5 cons=js:0.15(w1) aux=0.15 ls=0.05
+{"epoch": 1, "ce": 0.958498263650069, "cons": 0.0, "aux": 0.4791238793683072, "val_mean_weighted_f1": 0.7615565559843059, "val_mean_hard_cons": 0.73046875, "val_select_score": 0.7460126529921529, "peak_vram_gb": 3.05, "elapsed_s": 68.1}
+{"epoch": 2, "ce": 0.4501483671693288, "cons": 0.02989440317765844, "aux": 0.17590135376530414, "val_mean_weighted_f1": 0.7933970997026112, "val_mean_hard_cons": 0.80859375, "val_select_score": 0.8009954248513056, "peak_vram_gb": 3.05, "elapsed_s": 135.5}
+{"epoch": 3, "ce": 0.29691540249168674, "cons": 0.01639032237532471, "aux": 0.07272969516423791, "val_mean_weighted_f1": 0.7944058881792411, "val_mean_hard_cons": 0.8033854166666666, "val_select_score": 0.7988956524229538, "peak_vram_gb": 3.16, "elapsed_s": 205.8}
+{"epoch": 4, "ce": 0.24137626056518618, "cons": 0.009206293336221512, "aux": 0.03067160750032161, "val_mean_weighted_f1": 0.787332632201877, "val_mean_hard_cons": 0.8111979166666666, "val_select_score": 0.7992652744342719, "peak_vram_gb": 3.16, "elapsed_s": 276.3}
+{"epoch": 5, "ce": 0.2241506029284161, "cons": 0.0050070192185309925, "aux": 0.017515041100869412, "val_mean_weighted_f1": 0.7898319017696271, "val_mean_hard_cons": 0.8033854166666666, "val_select_score": 0.7966086592181469, "peak_vram_gb": 3.16, "elapsed_s": 346.8}
+done: v2-mdeberta-xnli-enh_track4_s1 best_ep=2 dev_indep=73.5/75.0 dev_selfswap=73.6/77.6 peak=3.16GB 353.7s

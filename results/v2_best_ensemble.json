@@ -1,0 +1,422 @@
+{
+  "tracks": {
+    "track1": {
+      "strategy": "encoder_uniform",
+      "models": [
+        {
+          "family": "deberta-large-nli",
+          "run_name": "v2-deberta-large-nli_track1_s1",
+          "base_model": "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli",
+          "weight": 0.055556
+        },
+        {
+          "family": "deberta-large-nli",
+          "run_name": "v2-deberta-large-nli_track1_s2",
+          "base_model": "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli",
+          "weight": 0.055556
+        },
+        {
+          "family": "deberta-large-nli",
+          "run_name": "v2-deberta-large-nli_track1_s3",
+          "base_model": "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli",
+          "weight": 0.055556
+        },
+        {
+          "family": "bge-m3-pooled",
+          "run_name": "v2-bge-m3-pooled_s1",
+          "base_model": "BAAI/bge-reranker-v2-m3",
+          "weight": 0.055556
+        },
+        {
+          "family": "bge-m3-pooled",
+          "run_name": "v2-bge-m3-pooled_s2",
+          "base_model": "BAAI/bge-reranker-v2-m3",
+          "weight": 0.055556
+        },
+        {
+          "family": "bge-m3-pooled",
+          "run_name": "v2-bge-m3-pooled_s3",
+          "base_model": "BAAI/bge-reranker-v2-m3",
+          "weight": 0.055556
+        },
+        {
+          "family": "xlmr-large-xnli-pooled",
+          "run_name": "v2-xlmr-large-xnli-pooled_s1",
+          "base_model": "joeddav/xlm-roberta-large-xnli",
+          "weight": 0.083333
+        },
+        {
+          "family": "xlmr-large-xnli-pooled",
+          "run_name": "v2-xlmr-large-xnli-pooled_s2",
+          "base_model": "joeddav/xlm-roberta-large-xnli",
+          "weight": 0.083333
+        },
+        {
+          "family": "mdeberta-xnli-pooled",
+          "run_name": "v2-mdeberta-xnli-pooled_s1",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        },
+        {
+          "family": "mdeberta-xnli-pooled",
+          "run_name": "v2-mdeberta-xnli-pooled_s2",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        },
+        {
+          "family": "mdeberta-xnli-pooled",
+          "run_name": "v2-mdeberta-xnli-pooled_s3",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        },
+        {
+          "family": "mdeberta-xnli-pooled-enh",
+          "run_name": "v2-mdeberta-xnli-pooled-enh_s1",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        },
+        {
+          "family": "mdeberta-xnli-pooled-enh",
+          "run_name": "v2-mdeberta-xnli-pooled-enh_s2",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        },
+        {
+          "family": "mdeberta-xnli-pooled-enh",
+          "run_name": "v2-mdeberta-xnli-pooled-enh_s3",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        },
+        {
+          "family": "mdeberta-xnli-enh",
+          "run_name": "v2-mdeberta-xnli-enh_track1_s1",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        },
+        {
+          "family": "mdeberta-xnli-enh",
+          "run_name": "v2-mdeberta-xnli-enh_track1_s2",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        },
+        {
+          "family": "mdeberta-xnli-enh",
+          "run_name": "v2-mdeberta-xnli-enh_track1_s3",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        }
+      ],
+      "calibration_indep": null,
+      "calibration_selfswap": null
+    },
+    "track2": {
+      "strategy": "encoder_uniform",
+      "models": [
+        {
+          "family": "beto-es-xnli",
+          "run_name": "v2-beto-es-xnli_track2_s1",
+          "base_model": "Recognai/bert-base-spanish-wwm-cased-xnli",
+          "weight": 0.055556
+        },
+        {
+          "family": "beto-es-xnli",
+          "run_name": "v2-beto-es-xnli_track2_s2",
+          "base_model": "Recognai/bert-base-spanish-wwm-cased-xnli",
+          "weight": 0.055556
+        },
+        {
+          "family": "beto-es-xnli",
+          "run_name": "v2-beto-es-xnli_track2_s3",
+          "base_model": "Recognai/bert-base-spanish-wwm-cased-xnli",
+          "weight": 0.055556
+        },
+        {
+          "family": "bge-m3-pooled",
+          "run_name": "v2-bge-m3-pooled_s1",
+          "base_model": "BAAI/bge-reranker-v2-m3",
+          "weight": 0.055556
+        },
+        {
+          "family": "bge-m3-pooled",
+          "run_name": "v2-bge-m3-pooled_s2",
+          "base_model": "BAAI/bge-reranker-v2-m3",
+          "weight": 0.055556
+        },
+        {
+          "family": "bge-m3-pooled",
+          "run_name": "v2-bge-m3-pooled_s3",
+          "base_model": "BAAI/bge-reranker-v2-m3",
+          "weight": 0.055556
+        },
+        {
+          "family": "xlmr-large-xnli-pooled",
+          "run_name": "v2-xlmr-large-xnli-pooled_s1",
+          "base_model": "joeddav/xlm-roberta-large-xnli",
+          "weight": 0.083333
+        },
+        {
+          "family": "xlmr-large-xnli-pooled",
+          "run_name": "v2-xlmr-large-xnli-pooled_s2",
+          "base_model": "joeddav/xlm-roberta-large-xnli",
+          "weight": 0.083333
+        },
+        {
+          "family": "mdeberta-xnli-pooled",
+          "run_name": "v2-mdeberta-xnli-pooled_s1",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        },
+        {
+          "family": "mdeberta-xnli-pooled",
+          "run_name": "v2-mdeberta-xnli-pooled_s2",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        },
+        {
+          "family": "mdeberta-xnli-pooled",
+          "run_name": "v2-mdeberta-xnli-pooled_s3",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        },
+        {
+          "family": "mdeberta-xnli-pooled-enh",
+          "run_name": "v2-mdeberta-xnli-pooled-enh_s1",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        },
+        {
+          "family": "mdeberta-xnli-pooled-enh",
+          "run_name": "v2-mdeberta-xnli-pooled-enh_s2",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        },
+        {
+          "family": "mdeberta-xnli-pooled-enh",
+          "run_name": "v2-mdeberta-xnli-pooled-enh_s3",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        },
+        {
+          "family": "mdeberta-xnli-enh",
+          "run_name": "v2-mdeberta-xnli-enh_track2_s1",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        },
+        {
+          "family": "mdeberta-xnli-enh",
+          "run_name": "v2-mdeberta-xnli-enh_track2_s2",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        },
+        {
+          "family": "mdeberta-xnli-enh",
+          "run_name": "v2-mdeberta-xnli-enh_track2_s3",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        }
+      ],
+      "calibration_indep": null,
+      "calibration_selfswap": null
+    },
+    "track3": {
+      "strategy": "encoder_uniform",
+      "models": [
+        {
+          "family": "roberta-eus-large",
+          "run_name": "v2-roberta-eus-large_track3_s1",
+          "base_model": "ixa-ehu/roberta-eus-euscrawl-large-cased",
+          "weight": 0.055556
+        },
+        {
+          "family": "roberta-eus-large",
+          "run_name": "v2-roberta-eus-large_track3_s2",
+          "base_model": "ixa-ehu/roberta-eus-euscrawl-large-cased",
+          "weight": 0.055556
+        },
+        {
+          "family": "roberta-eus-large",
+          "run_name": "v2-roberta-eus-large_track3_s3",
+          "base_model": "ixa-ehu/roberta-eus-euscrawl-large-cased",
+          "weight": 0.055556
+        },
+        {
+          "family": "bge-m3-pooled",
+          "run_name": "v2-bge-m3-pooled_s1",
+          "base_model": "BAAI/bge-reranker-v2-m3",
+          "weight": 0.055556
+        },
+        {
+          "family": "bge-m3-pooled",
+          "run_name": "v2-bge-m3-pooled_s2",
+          "base_model": "BAAI/bge-reranker-v2-m3",
+          "weight": 0.055556
+        },
+        {
+          "family": "bge-m3-pooled",
+          "run_name": "v2-bge-m3-pooled_s3",
+          "base_model": "BAAI/bge-reranker-v2-m3",
+          "weight": 0.055556
+        },
+        {
+          "family": "xlmr-large-xnli-pooled",
+          "run_name": "v2-xlmr-large-xnli-pooled_s1",
+          "base_model": "joeddav/xlm-roberta-large-xnli",
+          "weight": 0.083333
+        },
+        {
+          "family": "xlmr-large-xnli-pooled",
+          "run_name": "v2-xlmr-large-xnli-pooled_s2",
+          "base_model": "joeddav/xlm-roberta-large-xnli",
+          "weight": 0.083333
+        },
+        {
+          "family": "mdeberta-xnli-pooled",
+          "run_name": "v2-mdeberta-xnli-pooled_s1",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        },
+        {
+          "family": "mdeberta-xnli-pooled",
+          "run_name": "v2-mdeberta-xnli-pooled_s2",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        },
+        {
+          "family": "mdeberta-xnli-pooled",
+          "run_name": "v2-mdeberta-xnli-pooled_s3",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        },
+        {
+          "family": "mdeberta-xnli-pooled-enh",
+          "run_name": "v2-mdeberta-xnli-pooled-enh_s1",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        },
+        {
+          "family": "mdeberta-xnli-pooled-enh",
+          "run_name": "v2-mdeberta-xnli-pooled-enh_s2",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        },
+        {
+          "family": "mdeberta-xnli-pooled-enh",
+          "run_name": "v2-mdeberta-xnli-pooled-enh_s3",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        },
+        {
+          "family": "mdeberta-xnli-enh",
+          "run_name": "v2-mdeberta-xnli-enh_track3_s1",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        },
+        {
+          "family": "mdeberta-xnli-enh",
+          "run_name": "v2-mdeberta-xnli-enh_track3_s2",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        },
+        {
+          "family": "mdeberta-xnli-enh",
+          "run_name": "v2-mdeberta-xnli-enh_track3_s3",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.055556
+        }
+      ],
+      "calibration_indep": null,
+      "calibration_selfswap": null
+    },
+    "track4": {
+      "strategy": "encoder_uniform",
+      "models": [
+        {
+          "family": "bge-m3-pooled",
+          "run_name": "v2-bge-m3-pooled_s1",
+          "base_model": "BAAI/bge-reranker-v2-m3",
+          "weight": 0.066667
+        },
+        {
+          "family": "bge-m3-pooled",
+          "run_name": "v2-bge-m3-pooled_s2",
+          "base_model": "BAAI/bge-reranker-v2-m3",
+          "weight": 0.066667
+        },
+        {
+          "family": "bge-m3-pooled",
+          "run_name": "v2-bge-m3-pooled_s3",
+          "base_model": "BAAI/bge-reranker-v2-m3",
+          "weight": 0.066667
+        },
+        {
+          "family": "xlmr-large-xnli-pooled",
+          "run_name": "v2-xlmr-large-xnli-pooled_s1",
+          "base_model": "joeddav/xlm-roberta-large-xnli",
+          "weight": 0.1
+        },
+        {
+          "family": "xlmr-large-xnli-pooled",
+          "run_name": "v2-xlmr-large-xnli-pooled_s2",
+          "base_model": "joeddav/xlm-roberta-large-xnli",
+          "weight": 0.1
+        },
+        {
+          "family": "mdeberta-xnli-pooled",
+          "run_name": "v2-mdeberta-xnli-pooled_s1",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.066667
+        },
+        {
+          "family": "mdeberta-xnli-pooled",
+          "run_name": "v2-mdeberta-xnli-pooled_s2",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.066667
+        },
+        {
+          "family": "mdeberta-xnli-pooled",
+          "run_name": "v2-mdeberta-xnli-pooled_s3",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.066667
+        },
+        {
+          "family": "mdeberta-xnli-pooled-enh",
+          "run_name": "v2-mdeberta-xnli-pooled-enh_s1",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.066667
+        },
+        {
+          "family": "mdeberta-xnli-pooled-enh",
+          "run_name": "v2-mdeberta-xnli-pooled-enh_s2",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.066667
+        },
+        {
+          "family": "mdeberta-xnli-pooled-enh",
+          "run_name": "v2-mdeberta-xnli-pooled-enh_s3",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.066667
+        },
+        {
+          "family": "mdeberta-xnli-enh",
+          "run_name": "v2-mdeberta-xnli-enh_track4_s1",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.066667
+        },
+        {
+          "family": "mdeberta-xnli-enh",
+          "run_name": "v2-mdeberta-xnli-enh_track4_s2",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.066667
+        },
+        {
+          "family": "mdeberta-xnli-enh",
+          "run_name": "v2-mdeberta-xnli-enh_track4_s3",
+          "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+          "weight": 0.066667
+        }
+      ],
+      "calibration_indep": null,
+      "calibration_selfswap": null
+    }
+  }
+}

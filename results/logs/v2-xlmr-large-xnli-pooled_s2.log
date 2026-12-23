@@ -1,0 +1,14 @@
+Some weights of the model checkpoint at joeddav/xlm-roberta-large-xnli were not used when initializing XLMRobertaForSequenceClassification: ['roberta.pooler.dense.bias', 'roberta.pooler.dense.weight']
+- This IS expected if you are initializing XLMRobertaForSequenceClassification from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing XLMRobertaForSequenceClassification from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Some weights of XLMRobertaForSequenceClassification were not initialized from the model checkpoint at joeddav/xlm-roberta-large-xnli and are newly initialized because the shapes did not match:
+- classifier.out_proj.bias: found shape torch.Size([3]) in the checkpoint and torch.Size([4]) in the model instantiated
+- classifier.out_proj.weight: found shape torch.Size([3, 1024]) in the checkpoint and torch.Size([4, 1024]) in the model instantiated
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[train_v2] run=v2-xlmr-large-xnli-pooled_s2 model=joeddav/xlm-roberta-large-xnli device=cuda prec=bf16 fit=28512 (raw=24642) total_steps=4455 micro_bs=8 bs=32 split=stratified aug_neg=0.5 cons=js:0.15(w1) aux=0.15 ls=0.05
+{"epoch": 1, "ce": 0.9147153403589086, "cons": 0.0, "aux": 0.43419640687399874, "val_mean_weighted_f1": 0.809306601083922, "val_mean_hard_cons": 0.8108723958333334, "val_select_score": 0.8100894984586278, "peak_vram_gb": 6.67, "elapsed_s": 403.5}
+{"epoch": 2, "ce": 0.41459126367027777, "cons": 0.031226280127888088, "aux": 0.14011306477256963, "val_mean_weighted_f1": 0.8216081131798385, "val_mean_hard_cons": 0.8629557291666666, "val_select_score": 0.8422819211732526, "peak_vram_gb": 6.67, "elapsed_s": 811.4}
+{"epoch": 3, "ce": 0.28605134632986134, "cons": 0.01827027336918091, "aux": 0.05788642750010595, "val_mean_weighted_f1": 0.8137633964307509, "val_mean_hard_cons": 0.8346354166666666, "val_select_score": 0.8241994065487088, "peak_vram_gb": 6.67, "elapsed_s": 1217.4}
+{"epoch": 4, "ce": 0.23951110298150582, "cons": 0.009426911518764196, "aux": 0.029549788683228242, "val_mean_weighted_f1": 0.8223446104339107, "val_mean_hard_cons": 0.8447265625, "val_select_score": 0.8335355864669554, "peak_vram_gb": 6.67, "elapsed_s": 1622.9}
+{"epoch": 5, "ce": 0.2219121689489059, "cons": 0.004346790450362289, "aux": 0.016706732178613723, "val_mean_weighted_f1": 0.8240490882475917, "val_mean_hard_cons": 0.8538411458333334, "val_select_score": 0.8389451170404625, "peak_vram_gb": 6.67, "elapsed_s": 2030.0}
+done: v2-xlmr-large-xnli-pooled_s2 best_ep=2 dev_indep=77.1/78.5 dev_selfswap=77.7/82.9 peak=6.67GB 2239.1s

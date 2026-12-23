@@ -1,0 +1,10 @@
+{
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "mode": "zeroshot",
+  "letters": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ]
+}

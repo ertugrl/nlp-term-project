@@ -4,9 +4,13 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import os
 import sys
 from collections import defaultdict
 from pathlib import Path
+
+os.environ.setdefault("HF_HOME", r"D:\SemEval\hf_cache")
+os.environ.setdefault("HUGGINGFACE_HUB_CACHE", r"D:\SemEval\hf_cache\hub")
 
 import numpy as np
 
@@ -30,6 +34,8 @@ REV_PERM = np.array([L2I[reverse_label(l)] if i != NEG else NEG for i, l in enum
 TRACKS = ["track1", "track2", "track3", "track4"]
 TRACK_NAMES = {"track1": "EN", "track2": "ES", "track3": "EU", "track4": "Mixed"}
 VAL_FRACTION = 0.10
+_STRATIFIED_VAL_CACHE: set[str] | None = None
+_KFOLD_CACHE: dict[tuple[int, int], dict[str, int]] = {}
 
 
 def participant_path(split: str, track: str) -> Path:
@@ -57,6 +63,159 @@ def load_rows(split: str, track: str, part: str = "all") -> list[dict]:
     for r in rows:
         r["track"] = track
     return rows
+
+
+def stratified_val_pair_ids() -> set[str]:
+    """Deterministic pair-level stratified 10% validation set, shared across all 4 tracks.
+
+    Stratifies source pair_ids from train track1 by pair type:
+      - 'EQ'  : equivalence pair
+      - 'ENT' : reversible entailment pair (FORWARD/BACKWARD)
+      - 'NEG' : NEGATIVE_OTHER item
+    """
+    global _STRATIFIED_VAL_CACHE
+    if _STRATIFIED_VAL_CACHE is not None:
+        return _STRATIFIED_VAL_CACHE
+    from sklearn.model_selection import StratifiedShuffleSplit
+
+    rows = load_rows("train", "track1", "all")
+    by_pair: dict[str, set[str]] = defaultdict(set)
+    for r in rows:
+        by_pair[r["pair_id"]].add(r["label"])
+    pair_ids = sorted(by_pair.keys())
+    strata = []
+    for pid in pair_ids:
+        labs = by_pair[pid]
+        if "NEGATIVE_OTHER" in labs:
+            strata.append("NEG")
+        elif "EQUIVALENCE" in labs:
+            strata.append("EQ")
+        else:
+            strata.append("ENT")
+    sss = StratifiedShuffleSplit(n_splits=1, test_size=VAL_FRACTION, random_state=42)
+    _, val_idx = next(sss.split(pair_ids, strata))
+    _STRATIFIED_VAL_CACHE = {pair_ids[i] for i in val_idx}
+    return _STRATIFIED_VAL_CACHE
+
+
+def load_rows_split(split: str, track: str, part: str = "all", split_mode: str = "md5") -> list[dict]:
+    """Load rows supporting both legacy 'md5' and new 'stratified' pair-level hold-out splits."""
+    if split_mode == "md5" or part == "all":
+        return load_rows(split, track, part)
+    if split_mode != "stratified":
+        raise ValueError(f"Unknown split_mode: {split_mode}")
+    val_ids = stratified_val_pair_ids()
+    with open(participant_path(split, track), newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    if part == "fit":
+        rows = [r for r in rows if r["pair_id"] not in val_ids]
+    elif part == "val":
+        rows = [r for r in rows if r["pair_id"] in val_ids]
+    else:
+        raise ValueError(f"Unknown part: {part}")
+    for r in rows:
+        r["track"] = track
+    return rows
+
+
+def stratified_kfold_map(n_splits: int = 5, seed: int = 42) -> dict[str, int]:
+    """Deterministic pair-level stratified K-fold assignment shared across ALL 4 tracks.
+
+    Stratifies source pair_ids from train track1 by pair type: EQ, ENT (FWD/BWD), NEG.
+    Returns {pair_id: fold_idx in 0..n_splits-1}. Zero cross-lingual leakage guaranteed.
+    """
+    key = (n_splits, seed)
+    if key in _KFOLD_CACHE:
+        return _KFOLD_CACHE[key]
+    from sklearn.model_selection import StratifiedKFold
+
+    rows = load_rows("train", "track1", "all")
+    by_pair: dict[str, set[str]] = defaultdict(set)
+    for r in rows:
+        by_pair[r["pair_id"]].add(r["label"])
+    pair_ids = sorted(by_pair.keys())
+    strata = []
+    for pid in pair_ids:
+        labs = by_pair[pid]
+        if "NEGATIVE_OTHER" in labs:
+            strata.append("NEG")
+        elif "EQUIVALENCE" in labs:
+            strata.append("EQ")
+        else:
+            strata.append("ENT")
+    skf = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=seed)
+    mapping: dict[str, int] = {}
+    for fold_idx, (_, val_idx) in enumerate(skf.split(pair_ids, strata)):
+        for i in val_idx:
+            mapping[pair_ids[i]] = fold_idx
+    _KFOLD_CACHE[key] = mapping
+    return mapping
+
+
+def load_rows_fold(
+    split: str,
+    track: str,
+    part: str = "all",
+    fold: int = 0,
+    n_folds: int = 5,
+    seed: int = 42,
+) -> list[dict]:
+    """Load rows for a stratified pair-level K-fold split (part: 'fit' | 'val' | 'all')."""
+    if split != "train" or part == "all":
+        return load_rows(split, track, "all")
+    fmap = stratified_kfold_map(n_splits=n_folds, seed=seed)
+    with open(participant_path(split, track), newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    if part == "fit":
+        rows = [r for r in rows if fmap[r["pair_id"]] != fold]
+    elif part == "val":
+        rows = [r for r in rows if fmap[r["pair_id"]] == fold]
+    else:
+        raise ValueError(f"Unknown part: {part}")
+    for r in rows:
+        r["track"] = track
+    return rows
+
+
+def swap_rows(rows: list[dict]) -> list[dict]:
+    """Return a copy of rows with (text1, text1_lang) and (text2, text2_lang) swapped per instance."""
+    return [
+        {
+            **r,
+            "text1": r["text2"],
+            "text2": r["text1"],
+            "text1_lang": r["text2_lang"],
+            "text2_lang": r["text1_lang"],
+        }
+        for r in rows
+    ]
+
+
+def decode_selfswap(rows: list[dict], logp: np.ndarray, swap_logp: np.ndarray) -> dict[str, str]:
+    """Per-instance symmetric scoring using only each row's own (a,b) and (b,a) predictions.
+
+    No cross-row lookup, no ids, applied identically to every row (including NEGATIVE_OTHER).
+    """
+    scores = logp + swap_logp[:, REV_PERM]
+    return {r["instance_id"]: LABELS[int(np.argmax(scores[i]))] for i, r in enumerate(rows)}
+
+
+def score_predictions_against_ref(ref_path: Path, preds: dict[str, str]) -> dict:
+    """Official DiCo-NLI metrics against an arbitrary reference CSV path."""
+    gold = [g for g in read_reference_file(ref_path) if g.instance_id in preds]
+    gold_by_id = validate_reference_records(gold)
+    rep = compute_evaluation(gold_by_id, preds).to_dict()
+    cls = rep["classification"]
+    return {
+        "weighted_f1": rep["weighted_f1"],
+        "soft_cons": rep["soft_cons"],
+        "hard_cons": rep["hard_cons"],
+        "macro_f1": cls["macro_f1"],
+        "accuracy": cls["accuracy"],
+        "n": cls["total_instances"],
+        "pairs": rep["consistency"]["reversible_pairs"],
+        "confusion": cls["confusion_matrix"],
+    }
 
 
 def group_key(row: dict) -> tuple:

@@ -1,0 +1,229 @@
+{
+  "best_epoch": 6,
+  "best_select_score": 0.78655630977422,
+  "select_metric": "f1_hard",
+  "peak_vram_gb": 1.87,
+  "elapsed_s": 75.1,
+  "epochs": [
+    {
+      "epoch": 1,
+      "ce": 1.242334775551401,
+      "cons": 0.0,
+      "aux": 0.6270067901021302,
+      "val_mean_weighted_f1": 0.7100610985893414,
+      "val_mean_hard_cons": 0.65625,
+      "val_select_score": 0.6831555492946707,
+      "peak_vram_gb": 1.87,
+      "val": {
+        "track2": {
+          "weighted_f1": 0.7100610985893414,
+          "soft_cons": 0.734375,
+          "hard_cons": 0.65625,
+          "macro_f1": 0.6904879953506955,
+          "accuracy": 0.7105263157894737,
+          "n": 304,
+          "pairs": 128
+        }
+      },
+      "elapsed_s": 7.9
+    },
+    {
+      "epoch": 2,
+      "ce": 0.7997635258267625,
+      "cons": 0.04191496728148048,
+      "aux": 0.404546012932604,
+      "val_mean_weighted_f1": 0.7485072342640056,
+      "val_mean_hard_cons": 0.7578125,
+      "val_select_score": 0.7531598671320028,
+      "peak_vram_gb": 1.87,
+      "val": {
+        "track2": {
+          "weighted_f1": 0.7485072342640056,
+          "soft_cons": 0.859375,
+          "hard_cons": 0.7578125,
+          "macro_f1": 0.7266263340630087,
+          "accuracy": 0.756578947368421,
+          "n": 304,
+          "pairs": 128
+        }
+      },
+      "elapsed_s": 15.9
+    },
+    {
+      "epoch": 3,
+      "ce": 0.5331162397909646,
+      "cons": 0.041723272412770775,
+      "aux": 0.23505801438457435,
+      "val_mean_weighted_f1": 0.7672387648651038,
+      "val_mean_hard_cons": 0.75,
+      "val_select_score": 0.7586193824325519,
+      "peak_vram_gb": 1.87,
+      "val": {
+        "track2": {
+          "weighted_f1": 0.7672387648651038,
+          "soft_cons": 0.8046875,
+          "hard_cons": 0.75,
+          "macro_f1": 0.7444090856850354,
+          "accuracy": 0.7697368421052632,
+          "n": 304,
+          "pairs": 128
+        }
+      },
+      "elapsed_s": 23.6
+    },
+    {
+      "epoch": 4,
+      "ce": 0.41491151653756997,
+      "cons": 0.03364916075188008,
+      "aux": 0.1472220557619526,
+      "val_mean_weighted_f1": 0.7796880603678574,
+      "val_mean_hard_cons": 0.765625,
+      "val_select_score": 0.7726565301839288,
+      "peak_vram_gb": 1.87,
+      "val": {
+        "track2": {
+          "weighted_f1": 0.7796880603678574,
+          "soft_cons": 0.828125,
+          "hard_cons": 0.765625,
+          "macro_f1": 0.757667412548514,
+          "accuracy": 0.7828947368421053,
+          "n": 304,
+          "pairs": 128
+        }
+      },
+      "elapsed_s": 31.0
+    },
+    {
+      "epoch": 5,
+      "ce": 0.35093248643056313,
+      "cons": 0.024049397984536064,
+      "aux": 0.10421383734604325,
+      "val_mean_weighted_f1": 0.7649397385123178,
+      "val_mean_hard_cons": 0.75,
+      "val_select_score": 0.7574698692561589,
+      "peak_vram_gb": 1.87,
+      "val": {
+        "track2": {
+          "weighted_f1": 0.7649397385123178,
+          "soft_cons": 0.8125,
+          "hard_cons": 0.75,
+          "macro_f1": 0.7414905192640506,
+          "accuracy": 0.7697368421052632,
+          "n": 304,
+          "pairs": 128
+        }
+      },
+      "elapsed_s": 38.2
+    },
+    {
+      "epoch": 6,
+      "ce": 0.30908169762955773,
+      "cons": 0.021218267978948654,
+      "aux": 0.07471686475580991,
+      "val_mean_weighted_f1": 0.78405011954844,
+      "val_mean_hard_cons": 0.7890625,
+      "val_select_score": 0.78655630977422,
+      "peak_vram_gb": 1.87,
+      "val": {
+        "track2": {
+          "weighted_f1": 0.78405011954844,
+          "soft_cons": 0.8515625,
+          "hard_cons": 0.7890625,
+          "macro_f1": 0.7588556641748133,
+          "accuracy": 0.7894736842105263,
+          "n": 304,
+          "pairs": 128
+        }
+      },
+      "elapsed_s": 45.5
+    },
+    {
+      "epoch": 7,
+      "ce": 0.2786288213248205,
+      "cons": 0.01645631482383716,
+      "aux": 0.05393606163279125,
+      "val_mean_weighted_f1": 0.780246181907756,
+      "val_mean_hard_cons": 0.7734375,
+      "val_select_score": 0.776841840953878,
+      "peak_vram_gb": 1.87,
+      "val": {
+        "track2": {
+          "weighted_f1": 0.780246181907756,
+          "soft_cons": 0.8359375,
+          "hard_cons": 0.7734375,
+          "macro_f1": 0.7570920863795602,
+          "accuracy": 0.7861842105263158,
+          "n": 304,
+          "pairs": 128
+        }
+      },
+      "elapsed_s": 52.8
+    },
+    {
+      "epoch": 8,
+      "ce": 0.26493759182366455,
+      "cons": 0.017870590145946035,
+      "aux": 0.04571231894166858,
+      "val_mean_weighted_f1": 0.7653708499679024,
+      "val_mean_hard_cons": 0.7578125,
+      "val_select_score": 0.7615916749839512,
+      "peak_vram_gb": 1.87,
+      "val": {
+        "track2": {
+          "weighted_f1": 0.7653708499679024,
+          "soft_cons": 0.828125,
+          "hard_cons": 0.7578125,
+          "macro_f1": 0.7415215782190325,
+          "accuracy": 0.7730263157894737,
+          "n": 304,
+          "pairs": 128
+        }
+      },
+      "elapsed_s": 59.9
+    },
+    {
+      "epoch": 9,
+      "ce": 0.25131277988354367,
+      "cons": 0.012349902738192626,
+      "aux": 0.037841177503155035,
+      "val_mean_weighted_f1": 0.7648079548564699,
+      "val_mean_hard_cons": 0.7734375,
+      "val_select_score": 0.769122727428235,
+      "peak_vram_gb": 1.87,
+      "val": {
+        "track2": {
+          "weighted_f1": 0.7648079548564699,
+          "soft_cons": 0.8515625,
+          "hard_cons": 0.7734375,
+          "macro_f1": 0.7404537661739962,
+          "accuracy": 0.7730263157894737,
+          "n": 304,
+          "pairs": 128
+        }
+      },
+      "elapsed_s": 67.1
+    },
+    {
+      "epoch": 10,
+      "ce": 0.24502685756394357,
+      "cons": 0.010244450833521445,
+      "aux": 0.03258551027851574,
+      "val_mean_weighted_f1": 0.7648810631901624,
+      "val_mean_hard_cons": 0.765625,
+      "val_select_score": 0.7652530315950812,
+      "peak_vram_gb": 1.87,
+      "val": {
+        "track2": {
+          "weighted_f1": 0.7648810631901624,
+          "soft_cons": 0.8359375,
+          "hard_cons": 0.765625,
+          "macro_f1": 0.7405169051894578,
+          "accuracy": 0.7730263157894737,
+          "n": 304,
+          "pairs": 128
+        }
+      },
+      "elapsed_s": 74.2
+    }
+  ]
+}

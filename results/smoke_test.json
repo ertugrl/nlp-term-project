@@ -1,0 +1,197 @@
+{
+  "has_bnb_4bit": true,
+  "models": {
+    "mdeberta-xnli": {
+      "ok": true,
+      "model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+      "precision": "bf16",
+      "micro_bs": 16,
+      "grad_ckpt": false,
+      "max_len": 64,
+      "lora": false,
+      "load_in_4bit": false,
+      "aux": true,
+      "is_causal": false,
+      "trainable_params": 86045958,
+      "peak_vram_gb": 2.41,
+      "load_s": 2.31,
+      "sec_per_step": 1.0,
+      "losses": [
+        1.6154,
+        1.5298
+      ],
+      "grad_norms": [
+        6.1137,
+        5.5601
+      ]
+    },
+    "mdeberta": {
+      "ok": true,
+      "model": "microsoft/mdeberta-v3-base",
+      "precision": "bf16",
+      "micro_bs": 16,
+      "grad_ckpt": false,
+      "max_len": 64,
+      "lora": false,
+      "load_in_4bit": false,
+      "aux": true,
+      "is_causal": false,
+      "trainable_params": 86045958,
+      "peak_vram_gb": 2.41,
+      "load_s": 4.21,
+      "sec_per_step": 0.34,
+      "losses": [
+        1.4948,
+        1.4689
+      ],
+      "grad_norms": [
+        5.2033,
+        4.9975
+      ]
+    },
+    "deberta-large-nli": {
+      "ok": true,
+      "model": "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli",
+      "precision": "bf16",
+      "micro_bs": 8,
+      "grad_ckpt": true,
+      "max_len": 64,
+      "lora": false,
+      "load_in_4bit": false,
+      "aux": true,
+      "is_causal": false,
+      "trainable_params": 303893510,
+      "peak_vram_gb": 6.18,
+      "load_s": 4.21,
+      "sec_per_step": 0.748,
+      "losses": [
+        1.5682,
+        1.3915
+      ],
+      "grad_norms": [
+        10.8873,
+        9.6185
+      ]
+    },
+    "bge-m3": {
+      "ok": true,
+      "model": "BAAI/bge-reranker-v2-m3",
+      "precision": "bf16",
+      "micro_bs": 8,
+      "grad_ckpt": true,
+      "max_len": 64,
+      "lora": false,
+      "load_in_4bit": false,
+      "aux": true,
+      "is_causal": false,
+      "trainable_params": 311758854,
+      "peak_vram_gb": 6.79,
+      "load_s": 4.95,
+      "sec_per_step": 0.73,
+      "losses": [
+        1.7117,
+        1.4962
+      ],
+      "grad_norms": [
+        14.3425,
+        13.5156
+      ]
+    },
+    "xlmr-large-xnli": {
+      "ok": true,
+      "model": "joeddav/xlm-roberta-large-xnli",
+      "precision": "bf16",
+      "micro_bs": 8,
+      "grad_ckpt": true,
+      "max_len": 64,
+      "lora": false,
+      "load_in_4bit": false,
+      "aux": true,
+      "is_causal": false,
+      "trainable_params": 303894534,
+      "peak_vram_gb": 6.64,
+      "load_s": 5.85,
+      "sec_per_step": 0.599,
+      "losses": [
+        1.494,
+        1.4352
+      ],
+      "grad_norms": [
+        27.4574,
+        10.9096
+      ]
+    },
+    "beto-es-xnli": {
+      "ok": true,
+      "model": "Recognai/bert-base-spanish-wwm-cased-xnli",
+      "precision": "bf16",
+      "micro_bs": 16,
+      "grad_ckpt": false,
+      "max_len": 64,
+      "lora": false,
+      "load_in_4bit": false,
+      "aux": true,
+      "is_causal": false,
+      "trainable_params": 86045958,
+      "peak_vram_gb": 1.73,
+      "load_s": 1.36,
+      "sec_per_step": 0.251,
+      "losses": [
+        1.3855,
+        1.4086
+      ],
+      "grad_norms": [
+        7.0957,
+        7.2569
+      ]
+    },
+    "roberta-eus-large": {
+      "ok": true,
+      "model": "ixa-ehu/roberta-eus-euscrawl-large-cased",
+      "precision": "bf16",
+      "micro_bs": 8,
+      "grad_ckpt": true,
+      "max_len": 64,
+      "lora": false,
+      "load_in_4bit": false,
+      "aux": true,
+      "is_causal": false,
+      "trainable_params": 303894534,
+      "peak_vram_gb": 5.89,
+      "load_s": 3.14,
+      "sec_per_step": 0.509,
+      "losses": [
+        1.6658,
+        1.372
+      ],
+      "grad_norms": [
+        12.805,
+        10.3708
+      ]
+    },
+    "qwen-llm": {
+      "ok": true,
+      "model": "Qwen/Qwen2.5-3B-Instruct",
+      "precision": "bf16",
+      "micro_bs": 4,
+      "grad_ckpt": true,
+      "max_len": 96,
+      "lora": true,
+      "load_in_4bit": true,
+      "aux": false,
+      "is_causal": true,
+      "trainable_params": 29941760,
+      "peak_vram_gb": 3.07,
+      "load_s": 4.84,
+      "sec_per_step": 0.397,
+      "losses": [
+        4.3283,
+        5.9932
+      ],
+      "grad_norms": [
+        142.6401,
+        190.0586
+      ]
+    }
+  }
+}

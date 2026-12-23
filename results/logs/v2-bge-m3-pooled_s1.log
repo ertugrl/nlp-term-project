@@ -1,0 +1,11 @@
+Some weights of XLMRobertaForSequenceClassification were not initialized from the model checkpoint at BAAI/bge-reranker-v2-m3 and are newly initialized because the shapes did not match:
+- classifier.out_proj.bias: found shape torch.Size([1]) in the checkpoint and torch.Size([4]) in the model instantiated
+- classifier.out_proj.weight: found shape torch.Size([1, 1024]) in the checkpoint and torch.Size([4, 1024]) in the model instantiated
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[train_v2] run=v2-bge-m3-pooled_s1 model=BAAI/bge-reranker-v2-m3 device=cuda prec=bf16 fit=28512 (raw=24642) total_steps=4455 micro_bs=8 bs=32 split=stratified aug_neg=0.5 cons=js:0.15(w1) aux=0.15 ls=0.05
+{"epoch": 1, "ce": 0.8648645123163725, "cons": 0.0, "aux": 0.406424109727577, "val_mean_weighted_f1": 0.807523292103014, "val_mean_hard_cons": 0.8125, "val_select_score": 0.810011646051507, "peak_vram_gb": 6.82, "elapsed_s": 549.5}
+{"epoch": 2, "ce": 0.3480979188666266, "cons": 0.021733847079295647, "aux": 0.097955907964214, "val_mean_weighted_f1": 0.8068613526122725, "val_mean_hard_cons": 0.8141276041666666, "val_select_score": 0.8104944783894696, "peak_vram_gb": 6.82, "elapsed_s": 1106.2}
+{"epoch": 3, "ce": 0.2551378405513921, "cons": 0.009346455275000417, "aux": 0.041291233522563496, "val_mean_weighted_f1": 0.8132449699097742, "val_mean_hard_cons": 0.8167317708333334, "val_select_score": 0.8149883703715538, "peak_vram_gb": 6.82, "elapsed_s": 1665.8}
+{"epoch": 4, "ce": 0.22697385894312333, "cons": 0.0050725667552408045, "aux": 0.020665052984948307, "val_mean_weighted_f1": 0.807827046479972, "val_mean_hard_cons": 0.8287760416666666, "val_select_score": 0.8183015440733193, "peak_vram_gb": 6.82, "elapsed_s": 2221.8}
+{"epoch": 5, "ce": 0.21431545784862088, "cons": 0.002516559920418285, "aux": 0.010366120833041085, "val_mean_weighted_f1": 0.8046986399993843, "val_mean_hard_cons": 0.8248697916666666, "val_select_score": 0.8147842158330254, "peak_vram_gb": 6.82, "elapsed_s": 2782.2}
+done: v2-bge-m3-pooled_s1 best_ep=4 dev_indep=76.1/75.1 dev_selfswap=76.5/78.5 peak=6.82GB 2890.5s

@@ -1,0 +1,37 @@
+{
+  "model": "microsoft/mdeberta-v3-base",
+  "train_tracks": [
+    "track1"
+  ],
+  "eval_tracks": [
+    "track1"
+  ],
+  "run_name": "v2-mdeberta-cons03_track1_s1",
+  "seed": 1,
+  "epochs": 10,
+  "lr": 5e-05,
+  "bs": 32,
+  "micro_bs": 16,
+  "max_len": 64,
+  "warmup": 0.1,
+  "wd": 0.01,
+  "split_mode": "md5",
+  "precision": "bf16",
+  "grad_ckpt": false,
+  "train_embeddings": false,
+  "lora": false,
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "load_in_4bit": false,
+  "aug_neg_weight": 0.0,
+  "cons_lambda": 0.3,
+  "cons_type": "kl",
+  "cons_warmup_epochs": 0,
+  "aux_weight": 0.0,
+  "label_smoothing": 0.0,
+  "lang_prefix": false,
+  "select_metric": "f1",
+  "eval_bs": 128,
+  "save_model": false,
+  "save_dtype": "bf16"
+}

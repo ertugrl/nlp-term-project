@@ -1,0 +1,11 @@
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:09<00:09,  9.93s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:15<00:00,  7.65s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:15<00:00,  7.99s/it]
+Some weights of Qwen2ForSequenceClassification were not initialized from the model checkpoint at Qwen/Qwen2.5-3B-Instruct and are newly initialized: ['score.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+D:\SemEval\repo\.venv\Lib\site-packages\peft\import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.48.3. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+[train_v2] run=v2-qwen-pooled_s1 model=Qwen/Qwen2.5-3B-Instruct device=cuda prec=bf16 fit=28512 (raw=24642) total_steps=1782 micro_bs=4 bs=32 split=stratified aug_neg=0.5 cons=js:0.15(w1) aux=0.0 ls=0.05
+D:\SemEval\repo\.venv\Lib\site-packages\torch\utils\checkpoint.py:85: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+{"epoch": 1, "ce": 1.5636515186725375, "cons": 0.0, "aux": 0.0, "val_mean_weighted_f1": 0.5279584212250754, "val_mean_hard_cons": 0.37890625, "val_select_score": 0.4534323356125377, "peak_vram_gb": 3.07, "elapsed_s": 766.0}
+{"epoch": 2, "ce": 1.1932435505255203, "cons": 0.1004543890265576, "aux": 0.0, "val_mean_weighted_f1": 0.5655200131145994, "val_mean_hard_cons": 0.4514973958333333, "val_select_score": 0.5085087044739663, "peak_vram_gb": 3.07, "elapsed_s": 1544.9}
+done: v2-qwen-pooled_s1 best_ep=2 dev_indep=53.0/39.5 dev_selfswap=57.8/63.2 peak=3.07GB 1729.1s
