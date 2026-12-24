@@ -415,6 +415,7 @@ def main() -> None:
         "v4_uniform",
         "v4_oof_meta_stack",
         "v4_oof_meta_sym",
+        "v4_oof_meta_sym_bal",
         "v4_oof_two_stage_sym",
     ]
     if lgb is not None:
@@ -609,6 +610,61 @@ def main() -> None:
         oof_cache["v4_oof_meta_sym"][t] = (ms_oof_lp, ms_oof_slp)
         dev_cache["v4_oof_meta_sym"][t] = (ms_dev_lp, ms_dev_slp)
 
+        # 3b. v4_oof_meta_sym_bal (class-prior-balanced symmetric augmentation: weight 1.0+1.0=2.0 for ALL classes incl. NEG)
+        w_all_bal = np.ones(len(y_all_sym), dtype=np.float64)
+        best_cb, best_nllb = 0.05, 1e9
+        for c_val in C_GRID:
+            tmp_lp = np.zeros_like(u_oof_lp)
+            for f in range(5):
+                tr = folds_arr != f
+                va = folds_arr == f
+                X_tr = np.concatenate([X_oof[tr], X_oof_sw[tr]], axis=0)
+                y_tr = np.concatenate([y_oof[tr], y_oof_sw[tr]], axis=0)
+                sc = StandardScaler().fit(X_tr)
+                clf = LogisticRegression(C=c_val, max_iter=1000)
+                clf.fit(sc.transform(X_tr), y_tr)
+                tmp_lp[va] = log_softmax_np(clf.decision_function(sc.transform(X_oof[va])))
+            nll = float(-np.mean(tmp_lp[np.arange(len(y_oof)), y_oof]))
+            if nll < best_nllb:
+                best_nllb, best_cb = nll, c_val
+
+        msb_oof_lp = np.zeros_like(u_oof_lp)
+        msb_oof_slp = np.zeros_like(u_oof_slp)
+        for f in range(5):
+            tr = folds_arr != f
+            va = folds_arr == f
+            X_tr = np.concatenate([X_oof[tr], X_oof_sw[tr]], axis=0)
+            y_tr = np.concatenate([y_oof[tr], y_oof_sw[tr]], axis=0)
+            sc = StandardScaler().fit(X_tr)
+            clf = LogisticRegression(C=best_cb, max_iter=1000)
+            clf.fit(sc.transform(X_tr), y_tr)
+            msb_oof_lp[va] = log_softmax_np(clf.decision_function(sc.transform(X_oof[va])))
+            msb_oof_slp[va] = log_softmax_np(clf.decision_function(sc.transform(X_oof_sw[va])))
+        sc_bal = StandardScaler().fit(X_all_sym)
+        clf_bal = LogisticRegression(C=best_cb, max_iter=1000)
+        clf_bal.fit(sc_bal.transform(X_all_sym), y_all_sym, sample_weight=w_all_bal)
+        msb_dev_lp = log_softmax_np(clf_bal.decision_function(sc_bal.transform(X_dev)))
+        msb_dev_slp = log_softmax_np(clf_bal.decision_function(sc_bal.transform(X_dev_sw)))
+        strategies["v4_oof_meta_sym_bal"]["tracks"][t] = {
+            "C": best_cb,
+            "families": sel_names,
+            "oof_indep": eval_preds("train", t, trows, decode(trows, msb_oof_lp, "indep")),
+            "oof_selfswap": eval_preds("train", t, trows, decode_selfswap(trows, msb_oof_lp, msb_oof_slp)),
+            "dev_indep": eval_preds("dev", t, drows, decode(drows, msb_dev_lp, "indep")),
+            "dev_selfswap": eval_preds("dev", t, drows, decode_selfswap(drows, msb_dev_lp, msb_dev_slp)),
+        }
+        msb_sub_cfg = {
+            "strategy": "meta_stack",
+            "families": sel_names,
+            "scaler_mean": sc_bal.mean_.tolist(),
+            "scaler_scale": sc_bal.scale_.tolist(),
+            "coef": clf_bal.coef_.tolist(),
+            "intercept": clf_bal.intercept_.tolist(),
+        }
+        deploy_candidates["v4_oof_meta_sym_bal"][t] = dict(msb_sub_cfg)
+        oof_cache["v4_oof_meta_sym_bal"][t] = (msb_oof_lp, msb_oof_slp)
+        dev_cache["v4_oof_meta_sym_bal"][t] = (msb_dev_lp, msb_dev_slp)
+
         # 4. v4_oof_two_stage_sym
         y_rev = (y_oof != NEG).astype(np.int64)
         y_all_rev = np.concatenate([y_rev, y_rev], axis=0)
@@ -714,8 +770,12 @@ def main() -> None:
         dev_cache["v4_oof_two_stage_sym"][t] = (ts_dev_lp, ts_dev_slp)
 
         # 5. v4_oof_lgbm_sym (when lightgbm is available)
-        sub_names = ["v4_oof_meta_sym", "v4_oof_two_stage_sym"]
-        sub_cfgs = {"v4_oof_meta_sym": ms_sub_cfg, "v4_oof_two_stage_sym": ts_sub_cfg}
+        sub_names = ["v4_oof_meta_sym", "v4_oof_meta_sym_bal", "v4_oof_two_stage_sym"]
+        sub_cfgs = {
+            "v4_oof_meta_sym": ms_sub_cfg,
+            "v4_oof_meta_sym_bal": msb_sub_cfg,
+            "v4_oof_two_stage_sym": ts_sub_cfg,
+        }
         if lgb is not None:
             lgb_params = dict(
                 objective="multiclass",
