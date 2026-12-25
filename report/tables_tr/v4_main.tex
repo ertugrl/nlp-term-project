@@ -1,0 +1,50 @@
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccccccccc}
+\toprule
+ & \multicolumn{3}{c}{EN} & \multicolumn{3}{c}{ES} & \multicolumn{3}{c}{EU} & \multicolumn{3}{c}{Karma} & \multicolumn{3}{c}{Ortalama} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10} \cmidrule(lr){11-13} \cmidrule(lr){14-16}
+Sistem & F1 & Soft & Hard & F1 & Soft & Hard & F1 & Soft & Hard & F1 & Soft & Hard & F1 & Soft & Hard \\
+\midrule
+Interim mDeBERTa-NLI 3s (indep) & 83.7 & 89.9 & 86.6 & 78.8 & 87.4 & 80.5 & 76.4 & 82.7 & 77.3 & 76.0 & 83.9 & 76.6 & 78.7 & 86.0 & 80.2 \\
+\textit{Interim mDeBERTa-NLI 3s (joint$^{\ddagger}$)} & 84.3 & 94.9 & 89.9 & 78.9 & 91.3 & 82.7 & 76.2 & 85.9 & 79.1 & 75.9 & 88.9 & 79.5 & 78.9 & 90.3 & 82.8 \\
+\midrule
+v2 encoder\_uniform (17 ckpt, indep) & 84.0 & 91.0 & 86.3 & 80.5 & 89.5 & 82.7 & 78.3 & 85.9 & 79.4 & 76.8 & 85.1 & 77.5 & 79.9 & 87.9 & 81.5 \\
+\quad + self-swap & 83.7 & 92.1 & 86.6 & 81.2 & 92.8 & 84.8 & 79.3 & 89.5 & 82.3 & 76.8 & 89.1 & 79.8 & 80.3 & 90.9 & 83.4 \\
+\midrule
+v3 meta\_sym (50 ckpt, indep) & 85.7 & 92.4 & 89.9 & 82.9 & 92.4 & 87.0 & 79.5 & 89.9 & 82.3 & 80.3 & 93.1 & 86.1 & 82.1 & 92.0 & 86.3 \\
+\quad + self-swap & 86.8 & 96.0 & 92.8 & 83.8 & 96.4 & 89.9 & 80.2 & 95.3 & 85.6 & 80.9 & 96.3 & 88.2 & 82.9 & 96.0 & 89.1 \\
+\midrule
+v4 DeBERTa-v3-large-NLI MT~v3 (5f) (indep) & 84.6 & 89.5 & 85.6 & 81.6 & 84.8 & 79.8 & 73.1 & 80.1 & 70.4 & 77.4 & 83.5 & 76.0 & 79.2 & 84.5 & 77.9 \\
+\quad + self-swap & 84.0 & 93.1 & 87.4 & 80.3 & 89.5 & 82.7 & 73.2 & 85.2 & 73.6 & 76.5 & 87.8 & 78.0 & 78.5 & 88.9 & 80.4 \\
+v4 DeBERTa-v3-large-TS MT~v3 (5f) (indep) & 82.8 & 89.2 & 83.8 & 80.5 & 87.7 & 81.2 & 73.2 & 82.3 & 71.5 & 76.3 & 83.5 & 74.9 & 78.2 & 85.7 & 77.8 \\
+\quad + self-swap & 83.0 & 92.8 & 85.9 & 80.9 & 91.7 & 83.8 & 72.8 & 87.0 & 73.6 & 76.4 & 87.8 & 77.7 & 78.3 & 89.8 & 80.2 \\
+v4 BETO-ES-XNLI (5f, ES) (indep) & -- & -- & -- & 72.3 & 76.5 & 67.1 & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+\quad + self-swap & -- & -- & -- & 72.9 & 87.4 & 73.6 & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+v4 Latxa-8B-Instruct (5f, EU, bf16) (indep) & -- & -- & -- & -- & -- & -- & 81.5 & 81.6 & 78.3 & -- & -- & -- & -- & -- & -- \\
+\quad + self-swap & -- & -- & -- & -- & -- & -- & 83.5 & 91.0 & 85.6 & -- & -- & -- & -- & -- & -- \\
+v4 Latxa-8B-Instruct multi (5f, bf16) (indep) & 85.3 & 87.7 & 85.2 & 84.1 & 86.3 & 82.7 & 83.7 & 83.8 & 81.2 & 82.1 & 84.8 & 80.3 & 83.8 & 85.6 & 82.3 \\
+\quad + self-swap & 84.9 & 92.1 & 87.4 & 84.4 & 91.7 & 86.6 & 83.0 & 91.0 & 85.2 & 82.3 & 90.7 & 83.9 & 83.7 & 91.4 & 85.8 \\
+v4 Qwen2.5-14B MT~v3 (5f, 4-bit) (indep) & 84.3 & 89.2 & 86.3 & 82.5 & 86.6 & 82.3 & 74.1 & 81.9 & 71.1 & 77.9 & 83.0 & 75.9 & 79.7 & 85.2 & 78.9 \\
+\quad + self-swap & 83.8 & 92.4 & 87.7 & 82.4 & 92.1 & 84.8 & 74.3 & 88.4 & 75.5 & 77.6 & 88.8 & 79.3 & 79.5 & 90.4 & 81.8 \\
+v4 Qwen2.5-14B native (5f, 4-bit) (indep) & 86.4 & 88.4 & 86.3 & 85.6 & 87.7 & 84.8 & 76.6 & 77.3 & 71.8 & 77.6 & 80.7 & 75.4 & 81.5 & 83.5 & 79.6 \\
+\quad + self-swap & 87.1 & 91.7 & 89.2 & \textbf{86.5} & 93.1 & 89.2 & 77.9 & 87.0 & 79.1 & 78.2 & 88.5 & 80.7 & 82.4 & 90.1 & 84.5 \\
+\midrule
+v4 clean uniform (indep) & 86.1 & 91.0 & 87.7 & 84.9 & 88.4 & 84.5 & 81.3 & 86.3 & 81.6 & 82.1 & 87.8 & 82.3 & 83.6 & 88.4 & 84.0 \\
+\quad + self-swap & 86.7 & 93.9 & 90.3 & 85.4 & 93.1 & 88.1 & 80.9 & 90.3 & 83.8 & 82.2 & 91.0 & 84.8 & 83.8 & 92.1 & 86.7 \\
+v4 clean meta\_stack (indep) & 87.0 & 92.1 & 89.5 & 84.9 & 91.3 & 87.0 & 83.7 & 89.5 & 85.6 & 83.4 & 90.7 & 85.7 & 84.7 & 90.9 & 87.0 \\
+\quad + self-swap & 87.3 & 94.6 & 91.7 & 84.3 & 94.9 & 89.5 & 84.6 & 93.1 & 88.1 & 83.2 & 94.6 & 88.0 & 84.8 & 94.3 & 89.3 \\
+v4 clean meta\_sym\_bal (indep) & 87.1 & 91.7 & 89.2 & 84.5 & 90.6 & 86.3 & 84.0 & 89.5 & 85.6 & 83.2 & 90.3 & 85.3 & 84.7 & 90.5 & 86.6 \\
+\quad + self-swap & 87.4 & 94.6 & 92.1 & 84.3 & 94.9 & 89.5 & \textbf{84.8} & 93.1 & 88.1 & \textbf{83.4} & 94.7 & 88.1 & 85.0 & 94.3 & 89.4 \\
+v4 clean two\_stage\_sym (indep) & 86.8 & 91.7 & 89.2 & 84.6 & 92.8 & 88.1 & 83.6 & 90.6 & 85.6 & 82.7 & 92.0 & 86.6 & 84.4 & 91.8 & 87.3 \\
+\quad + self-swap & 87.0 & 94.9 & 92.4 & 84.5 & 96.4 & 90.6 & 84.3 & 94.6 & 89.2 & 82.7 & 96.7 & 89.0 & 84.6 & 95.7 & 90.3 \\
+\midrule
+\textbf{v4 clean meta\_sym (indep)} & 87.0 & 93.9 & 91.0 & 84.1 & 92.4 & 87.7 & 84.1 & 91.3 & 87.0 & 82.1 & 92.8 & 87.3 & 84.3 & 92.6 & 88.3 \\
+\quad \textbf{+ self-swap} & \textbf{88.6} & \textbf{97.5} & \textbf{94.6} & 84.7 & \textbf{97.1} & \textbf{91.3} & 84.7 & \textbf{96.0} & \textbf{90.6} & 82.7 & \textbf{96.9} & \textbf{89.8} & \textbf{85.2} & \textbf{96.9} & \textbf{91.6} \\
+\bottomrule
+\end{tabular}}
+\caption{Damıtılmamış modellerde iç içe OOF gruplu meta-stacking ve otomatik track bazlı OOF budama (\texttt{--family\_mode non\_distill --auto\_oof\_gap}; sıfır \emph{dev} sızıntısı ve sıfır öğretmen yankısı) ile v1$\to$v4 tam dev sonuçları (\%). \emph{indep}: Kural~1'e tam uygun tek geçişli tahmin. \emph{self-swap}: örnek başına simetrik puanlama (Issue~\#3 beklemede). $^{\ddagger}$\emph{joint}: dosya düzeyinde eşleştirme (CodaBench Kural~1'e aykırı). Kalın: sütundaki en iyi kurala uygun / örnek başına değer.}
+\label{tab:v4_main}
+\end{table*}

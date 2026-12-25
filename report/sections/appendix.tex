@@ -1,3 +1,11 @@
+\section{v3 Five-Fold Reference Results}
+\label{app:v3}
+
+For continuity with our local 8\,GB v3 system (10 five-fold families, 50 checkpoints), Table~\ref{tab:v3_main} and Table~\ref{tab:v3_boot} preserve the full v3 benchmark and paired cluster bootstrap results.
+
+\input{tables/v3_main}
+\input{tables/v3_boot}
+
 \section{v2 Multi-Architecture Results and $\lambda$ Ablation}
 \label{app:v2}
 
@@ -41,4 +49,5 @@ Table~\ref{tab:v2_qual} shows representative dev errors of our v2 multi-architec
 \item \textbf{v3 QLoRA \textsc{Qwen2.5-3B-Instruct}:} 4-bit NF4, next-token \texttt{\{A,B,C,D\}} LM-head logits, \texttt{enable\_input\_require\_grads()}, \texttt{lora\_delta} verified $\approx 0.34$--$0.35$, \texttt{ep=1}, \texttt{lr=2e-4}, \texttt{micro\_bs=8}, \texttt{max\_len=192}, peak VRAM 4.02--4.04\,GB. Native evaluated on Tracks~1--3 (\texttt{eval\_bs=32}); EN-pivot evaluated on all 4 tracks (\texttt{eval\_bs=16}, avoiding WDDM paging).
 \item \textbf{Run tally:} v2: 58/58 OK (Stage~A: 154.3\,min; Stage~B: 281.9\,min). v3: 50/50 OK (Stage~V3-1: 30/30 in 674.1\,min; Stage~V3-2: 20/20 in 195.5\,min final pass). \textsc{Latxa-8B} and \textsc{Qwen2.5-7B} skipped ($\sim$9.0\,GB $> 7.3$\,GB VRAM ceiling).
 \item \textbf{Submission pipeline:} \texttt{src/predict\_submission\_v3.py} reads only \texttt{instance\_id,\allowbreak text1\_lang,\allowbreak text2\_lang,\allowbreak text1,\allowbreak text2}, runs strictly per-instance NLLB caching, evaluates all 50 checkpoints sequentially, applies \emph{v3\_oof\_meta\_sym}, validates against official \texttt{validation.py}, and emits a flat CodaBench ZIP with \texttt{description.txt} for \texttt{--phase final}. Both dev ZIPs (\texttt{submission\_v3\_dev\_indep.zip} and \texttt{submission\_v3\_dev\_selfswap.zip}) passed official validation with 99.88\% (\emph{indep}) and 99.85\% (\emph{self-swap}) row-by-row identity across all 50 checkpoints (remaining diffs are borderline \texttt{bf16}/4-bit batch-size ties only).
+\item \textbf{v4 Colab + local final run:} 33 completed v4 runs on Colab \texttt{A100-SXM4-40GB} (Python~3.13, \texttt{transformers$\ge$4.51.3}, LoRA $r=32/\alpha=64$, \texttt{bf16} for \textsc{Latxa-8B}, 4-bit NF4 for \textsc{Qwen2.5-14B}) with MT~v3 (\texttt{llm\_clean\_to\_en.json}) and MT~v2 backup (\texttt{nllb33b\_clean\_to\_en.json}), plus 25 zero-cost local 8\,GB runs (four 5-fold distilled encoders + 5-fold \texttt{v4-beto-xnli-es}). \textsc{Qwen3-14B} completed folds 0--2 (\texttt{enable\_thinking=False}). Final submission script: \texttt{src/predict\_submission\_v4.py} (Rule~6 metadata declared in \texttt{description.txt}).
 \end{itemize}

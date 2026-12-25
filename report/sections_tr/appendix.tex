@@ -1,3 +1,11 @@
+\section{v3 Beş Katlı Referans Sonuçları}
+\label{app:v3}
+
+Yerel 8\,GB v3 sistemiyle (10 beş-katlı aile, 50 checkpoint) süreklilik için Tablo~\ref{tab:v3_main} ve Tablo~\ref{tab:v3_boot} tam v3 sonuçlarını ve bootstrap testlerini korur.
+
+\input{tables_tr/v3_main}
+\input{tables_tr/v3_boot}
+
 \section{v2 Çok Mimarili Sonuçlar ve $\lambda$ Taraması}
 \label{app:v2}
 
@@ -41,4 +49,5 @@ Tablo~\ref{tab:v2_qual}, v2 çok mimarili kodlayıcı topluluğunun (\emph{encod
 \item \textbf{v3 QLoRA \textsc{Qwen2.5-3B-Instruct}:} 4-bit NF4, sonraki-token \texttt{\{A,B,C,D\}} LM-head logitleri, \texttt{enable\_input\_require\_grads()}, tüm katlarda \texttt{lora\_delta} $\approx 0.34$--$0.35$ doğrulaması, \texttt{ep=1}, \texttt{lr=2e-4}, \texttt{micro\_bs=8}, \texttt{max\_len=192}, tepe VRAM 4.02--4.04\,GB. Yerel Track~1--3 (\texttt{eval\_bs=32}); EN-pivot 4 track (\texttt{eval\_bs=16}, WDDM sayfalama önlendi).
 \item \textbf{Koşu özeti:} v2: 58/58 OK (Stage~A: 154.3\,dk; Stage~B: 281.9\,dk). v3: 50/50 OK (Stage~V3-1: 30/30, 674.1\,dk; Stage~V3-2: 20/20, son geçiş 195.5\,dk). \textsc{Latxa-8B} ve \textsc{Qwen2.5-7B} atlandı ($\sim$9.0\,GB $> 7.3$\,GB VRAM sınırı).
 \item \textbf{Gönderim hattı:} \texttt{src/predict\_submission\_v3.py} yalnız \texttt{instance\_id,\allowbreak text1\_lang,\allowbreak text2\_lang,\allowbreak text1,\allowbreak text2} okur, örnek başına NLLB önbelleği kullanır, 50 checkpoint'i sırayla çalıştırır, \emph{v3\_oof\_meta\_sym} uygular, resmi \texttt{validation.py} kontrolünü geçer ve \texttt{--phase final} için \texttt{description.txt} içeren düz CodaBench ZIP üretir. Her iki dev ZIP'i (\texttt{submission\_v3\_dev\_indep.zip} ve \texttt{submission\_v3\_dev\_selfswap.zip}) 50 checkpoint üzerinde \%99.88 (\emph{indep}) ve \%99.85 (\emph{self-swap}) satır eşleşmesiyle resmi doğrulamayı geçmiştir (kalan farklar yalnızca \texttt{bf16}/4-bit batch boyutu eşitlik sınırlarıdır).
+\item \textbf{v4 Colab + yerel final koşu:} Colab \texttt{A100-SXM4-40GB} üzerinde 33 tamamlanmış v4 koşusu (Python~3.13, \texttt{transformers$\ge$4.51.3}, LoRA $r=32/\alpha=64$, \textsc{Latxa-8B} için \texttt{bf16}, \textsc{Qwen2.5-14B} için 4-bit NF4) ve MT~v3 (\texttt{llm\_clean\_to\_en.json}) + MT~v2 yedek (\texttt{nllb33b\_clean\_to\_en.json}); ayrıca yerel 8\,GB RTX~5060 üzerinde 25 sıfır maliyetli koşu (dört 5-katlı damıtılmış kodlayıcı + 5-katlı \texttt{v4-beto-xnli-es}). \textsc{Qwen3-14B} kat 0--2 tamamlandı (\texttt{enable\_thinking=False}). Nihai gönderim hattı: \texttt{src/predict\_submission\_v4.py} (Kural~6 meta verileri \texttt{description.txt}'de beyan edilir).
 \end{itemize}

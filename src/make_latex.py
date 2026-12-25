@@ -638,6 +638,237 @@ def v3_boot_table(lang: str) -> str:
     return "\n".join(lines)
 
 
+def v4_main_table(lang: str) -> str:
+    v4_path = RESULTS / "v4_clean_summary.json"
+    v3_path = RESULTS / "v3_summary.json"
+    v2_path = RESULTS / "v2_summary.json"
+    if not v4_path.exists():
+        return "% v4_clean_summary.json not found"
+    v4 = json.loads(v4_path.read_text(encoding="utf-8"))
+    v3 = json.loads(v3_path.read_text(encoding="utf-8")) if v3_path.exists() else {}
+    v2 = json.loads(v2_path.read_text(encoding="utf-8")) if v2_path.exists() else {}
+    fams = v4["families"]
+    strats = v4["strategies"]
+
+    def get_rec(src_dict, t, mode, m):
+        try:
+            return src_dict[t][mode][m]
+        except KeyError:
+            return None
+
+    def fam_rec(fk, t, mode_key, m):
+        try:
+            return fams[fk]["tracks"][t][mode_key][m]
+        except KeyError:
+            return None
+
+    def st_rec(src, sk, t, mode_key, m):
+        try:
+            return src[sk]["tracks"][t][mode_key][m]
+        except KeyError:
+            return None
+
+    rows_spec = []
+    if v2:
+        leg = v2["legacy_nli_ens"]
+        v2_enc = v2["ensembles"]["encoder_uniform"]
+        rows_spec.append(("Interim mDeBERTa-NLI 3s (indep)", lambda t, m: get_rec(leg["tracks"], t, "indep", m), False))
+        rows_spec.append(("\\textit{Interim mDeBERTa-NLI 3s (joint$^{\\ddagger}$)}", lambda t, m: get_rec(leg["tracks"], t, "joint", m), True))
+        rows_spec.append(("v2 encoder\\_uniform (17 ckpt, indep)", lambda t, m: get_rec(v2_enc["tracks"], t, "indep", m), False))
+        rows_spec.append(("\\quad + self-swap", lambda t, m: get_rec(v2_enc["tracks"], t, "selfswap", m), False))
+    if v3:
+        rows_spec.append(("v3 meta\\_sym (50 ckpt, indep)", lambda t, m: st_rec(v3["strategies"], "v3_oof_meta_sym", t, "dev_indep", m), False))
+        rows_spec.append(("\\quad + self-swap", lambda t, m: st_rec(v3["strategies"], "v3_oof_meta_sym", t, "dev_selfswap", m), False))
+
+    v4_labels = [
+        ("v4-deberta-large-nli-mtv3", "v4 DeBERTa-v3-large-NLI MT~v3 (5f)"),
+        ("v4-deberta-large-tasksource-mtv3", "v4 DeBERTa-v3-large-TS MT~v3 (5f)"),
+        ("v4-roberta-large-nli-mtv3", "v4 RoBERTa-large-NLI MT~v3 (5f)"),
+        ("v4-roberta-bne-es", "v4 RoBERTa-large-BNE (5f, ES)"),
+        ("v4-beto-xnli-es", "v4 BETO-ES-XNLI (5f, ES)"),
+        ("v4-latxa-8b-eu", "v4 Latxa-8B-Instruct (5f, EU, bf16)"),
+        ("v4-latxa-8b-multi", "v4 Latxa-8B-Instruct multi (5f, bf16)"),
+        ("v4-qwen25-14b-enpivot-mtv3", "v4 Qwen2.5-14B MT~v3 (5f, 4-bit)"),
+        ("v4-qwen25-14b-native", "v4 Qwen2.5-14B native (5f, 4-bit)"),
+    ]
+    for fk, lbl in v4_labels:
+        if fk not in fams:
+            continue
+        rows_spec.append((f"{lbl} (indep)", lambda t, m, k=fk: fam_rec(k, t, "dev_indep", m), False))
+        rows_spec.append(("\\quad + self-swap", lambda t, m, k=fk: fam_rec(k, t, "dev_selfswap", m), False))
+
+    ens_specs = [
+        ("v4_uniform", "v4 clean uniform (indep)", "\\quad + self-swap"),
+        ("v4_oof_meta_stack", "v4 clean meta\\_stack (indep)", "\\quad + self-swap"),
+        ("v4_oof_meta_sym_bal", "v4 clean meta\\_sym\\_bal (indep)", "\\quad + self-swap"),
+        ("v4_oof_two_stage_sym", "v4 clean two\\_stage\\_sym (indep)", "\\quad + self-swap"),
+        ("v4_oof_meta_sym", "\\textbf{v4 clean meta\\_sym (indep)}", "\\quad \\textbf{+ self-swap}"),
+    ]
+    for sk, lbl_i, lbl_s in ens_specs:
+        if sk not in strats:
+            continue
+        rows_spec.append((lbl_i, lambda t, m, k=sk: st_rec(strats, k, t, "dev_indep", m), False))
+        rows_spec.append((lbl_s, lambda t, m, k=sk: st_rec(strats, k, t, "dev_selfswap", m), False))
+
+    computed = []
+    skip = set()
+    for i, (name, fn, is_diag) in enumerate(rows_spec):
+        if is_diag:
+            skip.add(i)
+        computed.append((name, row_values(fn)))
+    computed = bold_best(computed, skip=skip)
+
+    cap = (
+        "Complete v1$\\to$v4 dev results (\\%) for non-distilled models with nested-OOF grouped meta-stacking and automatic per-track OOF gap pruning (\\texttt{--family\\_mode non\\_distill --auto\\_oof\\_gap}; zero \\emph{dev} leakage and zero teacher echo). "
+        "\\emph{indep}: strictly Rule-1 compliant single-pass inference. "
+        "\\emph{self-swap}: per-instance symmetric scoring (Issue~\\#3 pending). "
+        "$^{\\ddagger}$\\emph{joint}: file-level matching (disallowed under CodaBench Rule~1). Bold: best compliant/per-instance value per column."
+        if lang == "en"
+        else
+        "Damıtılmamış modellerde iç içe OOF gruplu meta-stacking ve otomatik track bazlı OOF budama (\\texttt{--family\\_mode non\\_distill --auto\\_oof\\_gap}; sıfır \\emph{dev} sızıntısı ve sıfır öğretmen yankısı) ile v1$\\to$v4 tam dev sonuçları (\\%). "
+        "\\emph{indep}: Kural~1'e tam uygun tek geçişli tahmin. "
+        "\\emph{self-swap}: örnek başına simetrik puanlama (Issue~\\#3 beklemede). "
+        "$^{\\ddagger}$\\emph{joint}: dosya düzeyinde eşleştirme (CodaBench Kural~1'e aykırı). Kalın: sütundaki en iyi kurala uygun / örnek başına değer."
+    )
+    lines = [
+        "\\begin{table*}[t]",
+        "\\centering\\small",
+        "\\setlength{\\tabcolsep}{3.0pt}",
+        "\\resizebox{\\textwidth}{!}{%",
+        "\\begin{tabular}{l" + "ccc" * (len(TRACKS) + 1) + "}",
+        "\\toprule",
+        " & " + " & ".join(f"\\multicolumn{{3}}{{c}}{{{n}}}" for n in track_names(with_avg=True)) + " \\\\",
+        " ".join(f"\\cmidrule(lr){{{2 + 3 * i}-{4 + 3 * i}}}" for i in range(len(TRACKS) + 1)),
+        S["system"] + " & " + " & ".join(["F1", "Soft", "Hard"] * (len(TRACKS) + 1)) + " \\\\",
+        "\\midrule",
+    ]
+    for i, (name, txt) in enumerate(computed):
+        if i in (2, 4, 6) or name.startswith("v4 clean uniform") or name.startswith("\\textbf{v4 clean meta"):
+            lines.append("\\midrule")
+        lines.append(f"{name} & " + " & ".join(txt) + " \\\\")
+    lines += [
+        "\\bottomrule",
+        "\\end{tabular}}",
+        f"\\caption{{{cap}}}",
+        "\\label{tab:v4_main}",
+        "\\end{table*}",
+    ]
+    return "\n".join(lines)
+
+
+def v4_boot_table(lang: str) -> str:
+    v4_path = RESULTS / "v4_clean_summary.json"
+    if not v4_path.exists():
+        return "% v4_clean_summary.json not found"
+    boot = json.loads(v4_path.read_text(encoding="utf-8")).get("bootstrap", {})
+    if not boot:
+        return "% v4 bootstrap not found"
+    comps = [
+        ("v4_ind_vs_v3_ind", "v4 winner (ind) vs. v3 (ind)"),
+        ("v4_ss_vs_v3_ss", "v4 winner (ss) vs. v3 (ss)"),
+        ("v4_ind_vs_v2_ind", "v4 winner (ind) vs. v2 (ind)"),
+        ("v4_ss_vs_v2_ss", "v4 winner (ss) vs. v2 (ss)"),
+        ("v4_ss_vs_v4_ind", "v4 winner (ss) vs. v4 (ind)"),
+    ]
+    cap = (
+        "Paired cluster bootstrap tests (5{,}000 resamples over source \\texttt{pair\\_id}s) for the clean v4 OOF winner on dev. "
+        "Cells report $\\Delta$F1\\,/\\,$\\Delta$HardCons in percentage points (bold if two-sided $p<0.05$)."
+        if lang == "en"
+        else
+        "Temiz v4 OOF kazananı için dev üzerinde kaynak \\texttt{pair\\_id} kümeli bootstrap testleri (5.000 tekrar). "
+        "Hücreler yüzde puan cinsinden $\\Delta$F1\\,/\\,$\\Delta$HardCons farklarını gösterir (iki yönlü $p<0.05$ ise kalın)."
+    )
+    def fmt_cell(rec):
+        if not rec:
+            return "--"
+        df1 = f"{rec['diff_f1']:+.2f}"
+        dhc = f"{rec['diff_hc']:+.2f}"
+        if rec["p_f1"] < 0.05:
+            df1 = f"\\textbf{{{df1}}}"
+        if rec["p_hc"] < 0.05:
+            dhc = f"\\textbf{{{dhc}}}"
+        return f"{df1}\\,/\\,{dhc}"
+    lines = [
+        "\\begin{table*}[t]",
+        "\\centering\\small",
+        "\\setlength{\\tabcolsep}{4pt}",
+        "\\begin{tabular}{@{}lcccc@{}}",
+        "\\toprule",
+        ("Comparison" if lang == "en" else "Karşılaştırma") + " & EN ($\\Delta$F1/\\,H) & ES ($\\Delta$F1/\\,H) & EU ($\\Delta$F1/\\,H) & " + S["mixed"] + " ($\\Delta$F1/\\,H) \\\\",
+        "\\midrule",
+    ]
+    for ck, clbl in comps:
+        vals = [fmt_cell(boot.get(t, {}).get(ck)) for t in TRACKS]
+        lines.append(f"{clbl} & " + " & ".join(vals) + " \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}", f"\\caption{{{cap}}}", "\\label{tab:v4_boot}", "\\end{table*}"]
+    return "\n".join(lines)
+
+
+def v4_distill_table(lang: str) -> str:
+    d_path = RESULTS / "v4_distill_only_summary.json"
+    v3_path = RESULTS / "v3_summary.json"
+    if not d_path.exists():
+        return "% v4_distill_only_summary.json not found"
+    ds = json.loads(d_path.read_text(encoding="utf-8"))
+    v3 = json.loads(v3_path.read_text(encoding="utf-8")) if v3_path.exists() else {}
+    fams = ds["families"]
+    strats = ds["strategies"]
+
+    rows_spec = []
+    if v3:
+        rows_spec.append(("v3 10-family 50-ckpt (indep ref.)", lambda t, m: v3["strategies"]["v3_oof_meta_sym"]["tracks"][t]["dev_indep"][m], True))
+    for fk, lbl in [
+        ("v4-distill-mdeberta-xnli-native", "Distilled mDeBERTa-XNLI (5f, indep)"),
+        ("v4-distill-deberta-large-mtv3", "Distilled DeBERTa-v3-large MT~v3 (5f, indep)"),
+        ("v4-distill-roberta-large-mtv3", "Distilled RoBERTa-large MT~v3 (5f, indep)"),
+        ("v4-distill-xlmr-large-native", "Distilled XLM-R-large-XNLI (5f, indep)"),
+    ]:
+        if fk in fams:
+            rows_spec.append((lbl, lambda t, m, k=fk: fams[k]["tracks"][t]["dev_indep"][m], False))
+    for sk, lbl in [
+        ("v4_uniform", "4-encoder distill uniform (indep)"),
+        ("v4_oof_meta_sym", "4-encoder distill meta\\_sym (indep)"),
+        ("v4_oof_two_stage_sym", "\\textbf{4-encoder distill two\\_stage\\_sym (indep)}"),
+    ]:
+        if sk in strats:
+            rows_spec.append((lbl, lambda t, m, k=sk: strats[k]["tracks"][t]["dev_indep"][m], False))
+
+    computed = []
+    skip = set()
+    for i, (name, fn, is_ref) in enumerate(rows_spec):
+        if is_ref:
+            skip.add(i)
+        computed.append((name, row_values(fn)))
+    computed = bold_best(computed, skip=skip)
+
+    cap = (
+        "Standalone Rule-1-safe single-pass \\emph{indep} self-distillation results (\\%; 0 LLMs at inference, 0 teacher echo). "
+        "Four lightweight bidirectional encoders distilled from our strictly train-OOF \\emph{self-swap} teacher surpass the entire 50-checkpoint v3 ensemble on all three average metrics."
+        if lang == "en"
+        else
+        "Tek geçişli, Kural~1'e \\%100 uygun \\emph{indep} öz-damıtma sonuçları (\\%; çıkarımda 0 LLM, 0 öğretmen yankısı). "
+        "Yalnız train-OOF \\emph{self-swap} öğretmeninden damıtılan dört hafif kodlayıcı, 50 checkpoint'li v3 topluluğunu üç ortalama metriğin tamamında geçmiştir."
+    )
+    lines = [
+        "\\begin{table*}[t]",
+        "\\centering\\small",
+        "\\setlength{\\tabcolsep}{3.2pt}",
+        "\\resizebox{\\textwidth}{!}{%",
+        "\\begin{tabular}{l" + "ccc" * (len(TRACKS) + 1) + "}",
+        "\\toprule",
+        " & " + " & ".join(f"\\multicolumn{{3}}{{c}}{{{n}}}" for n in track_names(with_avg=True)) + " \\\\",
+        " ".join(f"\\cmidrule(lr){{{2 + 3 * i}-{4 + 3 * i}}}" for i in range(len(TRACKS) + 1)),
+        S["system"] + " & " + " & ".join(["F1", "Soft", "Hard"] * (len(TRACKS) + 1)) + " \\\\",
+        "\\midrule",
+    ]
+    for i, (name, txt) in enumerate(computed):
+        if i == 1 or name.startswith("4-encoder distill uniform"):
+            lines.append("\\midrule")
+        lines.append(f"{name} & " + " & ".join(txt) + " \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}}", f"\\caption{{{cap}}}", "\\label{tab:v4_distill}", "\\end{table*}"]
+    return "\n".join(lines)
+
+
 def main() -> None:
     global S
     ap = argparse.ArgumentParser()
@@ -659,6 +890,9 @@ def main() -> None:
     (out / "v2_qual.tex").write_text(v2_qual_table(lang) + "\n", encoding="utf-8")
     (out / "v3_main.tex").write_text(v3_main_table(lang) + "\n", encoding="utf-8")
     (out / "v3_boot.tex").write_text(v3_boot_table(lang) + "\n", encoding="utf-8")
+    (out / "v4_main.tex").write_text(v4_main_table(lang) + "\n", encoding="utf-8")
+    (out / "v4_boot.tex").write_text(v4_boot_table(lang) + "\n", encoding="utf-8")
+    (out / "v4_distill.tex").write_text(v4_distill_table(lang) + "\n", encoding="utf-8")
     print("wrote", out.relative_to(ROOT), ":", ", ".join(sorted(p.name for p in out.glob("*.tex"))))
 
 

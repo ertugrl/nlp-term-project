@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Comparison & EN ($\Delta$F1/\,H) & ES ($\Delta$F1/\,H) & EU ($\Delta$F1/\,H) & Mixed ($\Delta$F1/\,H) \\
+\midrule
+v4 winner (ind) vs. v3 (ind) & +1.06\,/\,-0.72 & +1.76\,/\,+1.08 & \textbf{+4.19}\,/\,+3.25 & \textbf{+2.40}\,/\,+0.48 \\
+v4 winner (ss) vs. v3 (ss) & +0.18\,/\,-0.36 & +0.75\,/\,+0.72 & \textbf{+4.14}\,/\,\textbf{+3.61} & \textbf{+1.88}\,/\,+0.84 \\
+v4 winner (ind) vs. v2 (ind) & \textbf{+2.77}\,/\,\textbf{+2.89} & \textbf{+4.13}\,/\,\textbf{+5.42} & \textbf{+5.30}\,/\,\textbf{+6.14} & \textbf{+5.85}\,/\,\textbf{+9.09} \\
+v4 winner (ss) vs. v2 (ss) & \textbf{+3.25}\,/\,\textbf{+5.78} & \textbf{+3.29}\,/\,\textbf{+5.78} & \textbf{+5.08}\,/\,\textbf{+6.86} & \textbf{+5.94}\,/\,\textbf{+9.27} \\
+v4 winner (ss) vs. v4 (ind) & +0.18\,/\,\textbf{+3.25} & -0.09\,/\,\textbf{+2.53} & +0.70\,/\,\textbf{+3.61} & +0.08\,/\,\textbf{+2.47} \\
+\bottomrule
+\end{tabular}
+\caption{Paired cluster bootstrap tests (5{,}000 resamples over source \texttt{pair\_id}s) for the clean v4 OOF winner on dev. Cells report $\Delta$F1\,/\,$\Delta$HardCons in percentage points (bold if two-sided $p<0.05$).}
+\label{tab:v4_boot}
+\end{table*}
