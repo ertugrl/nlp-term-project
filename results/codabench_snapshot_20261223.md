@@ -6,11 +6,13 @@
 - **Non-anomalous subset:** `48` entries after excluding `19` anomalous rows (`ALL-4 F1 > 0.92`, exact gold-upload `1.0` scores, or identical cross-track scores across EN/ES/EU).
 - **Single-metric outlier note:** `adam_wang` (`id=1144740`) remains in the 48-entry subset (`ALL-4 F1=0.8326, Soft=1.0000, Hard=0.9013`); excluding that single `Soft=1.0` row places `v4_oof_meta_sym (self-swap)` at `#1` SoftCons (`0.9687`), and `#2/48` when kept.
 
-## Verified Ranks of Our v4 Clean Systems
+## Hypothetical Placement of Our Local `dev` Scores (Not Yet Submitted to CodaBench)
+
+> **Important:** The 67-row Development snapshot below contains **no `v4` submission from our team**. All ranks below are **hypothetical placements** obtained by inserting our local `dev` scores into the frozen Dec 23, 2026 table (with ties sharing the same rank, i.e., `1 + count(score > ours)`).
 
 | System | ALL-4 (F1 / Soft / Hard %) | Raw Rank (`/67`) | Clean Rank (`/48`) | Per-Track Hard (`/48`) |
 |---|---:|---:|---:|---|
-| `v4_oof_two_stage_sym` (`self-swap`, **primary OOF winner**) | `84.65 / 95.65 / 90.31` | `#29 / #22 / #20` | **`#13 / #6 / #5`** | EN #4, ES #8, EU #4, MIX #5 |
+| `v4_oof_two_stage_sym` (`self-swap`, **primary OOF winner**) | `84.65 / 95.65 / 90.31` | `#29 / #22 / #20` | **`#13 / #6 / #5`** | EN #4, ES #7, EU #4, MIX #5 |
 | `v4_oof_two_stage_sym` (`indep`, Rule-1 default) | `84.43 / 91.77 / 87.35` | `#30 / #42 / #34` | **`#14 / #25 / #18`** | EN #20, ES #19, EU #18, MIX #16 |
 | `v4_oof_meta_sym` (`self-swap`, top `ss` OOF) | `85.17 / 96.87 / 91.59` | `#27 / #18 / #17` | **`#11 / #2 / #3`** | EN #3, ES #4, EU #2, MIX #4 |
 | `v4_oof_meta_sym` (`indep`) | `84.32 / 92.60 / 88.25` | `#31 / #35 / #30` | **`#15 / #19 / #14`** | EN #11, ES #21, EU #16, MIX #12 |

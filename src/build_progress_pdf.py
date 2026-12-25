@@ -65,9 +65,9 @@ def make_fig1_progression() -> Path:
         "v4 Ana\n(two_stg, ss)",
         "v4 Eşlikçi\n(meta_sym, ss)",
     ]
-    f1   = [78.72, 78.86, 80.26, 82.08, 82.91, 82.19, 84.65, 85.17]
-    soft = [85.95, 90.27, 90.87, 91.95, 96.00, 92.66, 95.65, 96.87]
-    hard = [80.25, 82.78, 83.39, 86.33, 89.11, 86.60, 90.31, 91.59]
+    f1   = [78.72, 78.86, 80.26, 82.08, 82.91, 82.14, 84.65, 85.17]
+    soft = [85.95, 90.27, 90.87, 91.95, 96.00, 92.13, 95.65, 96.87]
+    hard = [80.25, 82.78, 83.39, 86.33, 89.11, 86.31, 90.31, 91.59]
     colors = [GRAY_BAR, "#CBD5E1", "#60A5FA", "#2DD4BF", TEAL, PURPLE, "#10B981", "#047857"]
 
     fig, axes = plt.subplots(1, 3, figsize=(13.6, 4.5), constrained_layout=True)
@@ -110,35 +110,35 @@ def make_fig1_progression() -> Path:
 
 
 def make_fig2_per_track() -> Path:
-    """2x2 per-track comparison: İlk indep vs v3 ss vs v4 clean indep vs v4 clean ss."""
+    """2x2 per-track comparison: İlk indep vs v3 ss vs primary v4 two_stage_sym (ind & ss)."""
     tracks = {
         "Track 1 — İngilizce (EN)": {
             "ilk_i": [83.66, 89.89, 86.64],
             "v3_s":  [86.81, 96.03, 92.78],
-            "v4_i":  [86.99, 93.86, 90.97],
-            "v4_s":  [88.62, 97.47, 94.58],
-            "rank":  "HardCons #3 | F1 #4",
+            "v4_i":  [86.81, 91.70, 89.17],
+            "v4_s":  [86.99, 94.95, 92.42],
+            "rank":  "Hard #4 | F1 #14*",
         },
         "Track 2 — İspanyolca (ES)": {
             "ilk_i": [78.78, 87.36, 80.51],
             "v3_s":  [83.76, 96.39, 89.89],
-            "v4_i":  [84.06, 92.42, 87.73],
-            "v4_s":  [84.69, 97.11, 91.34],
-            "rank":  "HardCons #4 | F1 #17",
+            "v4_i":  [84.61, 92.78, 88.09],
+            "v4_s":  [84.51, 96.39, 90.61],
+            "rank":  "Hard #7 | F1 #17*",
         },
         "Track 3 — Baskça (EU)": {
             "ilk_i": [76.42, 82.67, 77.26],
             "v3_s":  [80.20, 95.31, 85.56],
-            "v4_i":  [84.15, 91.34, 87.00],
-            "v4_s":  [84.71, 96.03, 90.61],
-            "rank":  "HardCons #2 | F1 #7",
+            "v4_i":  [83.64, 90.61, 85.56],
+            "v4_s":  [84.34, 94.58, 89.17],
+            "rank":  "Hard #4 | F1 #9*",
         },
         "Track 4 — Karma (6 Dil Çifti)": {
             "ilk_i": [76.02, 83.87, 76.59],
             "v3_s":  [80.86, 96.27, 88.21],
-            "v4_i":  [82.09, 92.78, 87.30],
-            "v4_s":  [82.66, 96.87, 89.83],
-            "rank":  "HardCons #4 | F1 #14",
+            "v4_i":  [82.66, 92.00, 86.58],
+            "v4_s":  [82.75, 96.69, 89.05],
+            "rank":  "Hard #5 | F1 #14*",
         },
     }
     metrics = ["Ağırlıklı F1", "SoftCons", "HardCons"]
@@ -149,8 +149,8 @@ def make_fig2_per_track() -> Path:
     series = [
         ("ilk_i", "İlk Rapor (indep)", GRAY_BAR),
         ("v3_s",  "v3 10-Aile meta_sym (self-swap)", "#60A5FA"),
-        ("v4_i",  "v4 Temiz meta_sym (indep)", TEAL),
-        ("v4_s",  "v4 Temiz meta_sym (self-swap)", EMERALD),
+        ("v4_i",  "v4 Ana two_stage_sym (indep)", TEAL),
+        ("v4_s",  "v4 Ana two_stage_sym (self-swap)", EMERALD),
     ]
     for ax, (tname, data) in zip(axes.flat, tracks.items()):
         for idx, (k, lbl, col) in enumerate(series):
@@ -179,8 +179,8 @@ def make_fig2_per_track() -> Path:
     handles, lbls = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles, lbls, loc="upper center", bbox_to_anchor=(0.5, 1.05), ncol=4, frameon=False, fontsize=9.1)
     fig.suptitle(
-        "Kulvar Bazında Karşılaştırma ve CodaBench Sıralama — Eşlikçi meta_sym (48 Temiz Kayıt, dev, %)",
-        fontsize=12.4, fontweight="bold", color=NAVY, y=1.10,
+        "Kulvar Bazında Karşılaştırma — Ana Sistem two_stage_sym (*varsayımsal sıra /48, gönderilmedi, dev %)",
+        fontsize=12.1, fontweight="bold", color=NAVY, y=1.10,
     )
     out = FIG_DIR / "fig2_per_track.png"
     fig.savefig(out, dpi=300, bbox_inches="tight")
@@ -223,29 +223,29 @@ def make_fig3_v4_breakthroughs() -> Path:
     axes[0].spines["right"].set_visible(False)
     axes[0].legend(frameon=True, facecolor="white", edgecolor=LIGHT_GRAY, fontsize=7.6, loc="upper left")
 
-    # Panel B: Teacher Echo diagnosis + Standalone Distill vs v3
+    # Panel B: Teacher Echo observation (same system: meta_sym) + Standalone Distill (meta_sym OOF winner) vs v3
     cats_b = [
-        "v4 Öğretmen\n(Temiz, OOF)",
-        "v4 Öğretmen\n(Temiz, DEV ss)",
+        "meta_sym\n(Temiz, OOF)",
+        "meta_sym\n(Temiz, DEV ss)",
         "Karışık\n(+Yankı, OOF)",
         "Karışık\n(+Yankı, DEV ss)",
         "v3 50-ckpt\n(indep)",
-        "4-Enc Distill\n(indep, 0 LLM)",
+        "4-Enc Distill\n(meta_sym, ind)",
     ]
-    vals_b = [86.41, 85.08, 86.98, 84.58, 82.08, 82.19]
+    vals_b = [86.33, 85.08, 86.98, 84.58, 82.08, 82.14]
     cols_b = ["#5EEAD4", TEAL, "#FCA5A5", CORAL, GRAY_BAR, PURPLE]
     xb = np.arange(len(cats_b))
     bb = axes[1].bar(xb, vals_b, width=0.66, color=cols_b, edgecolor="white", linewidth=0.8, zorder=3)
     for bi, vi in zip(bb, vals_b):
         axes[1].text(bi.get_x() + bi.get_width()/2, vi + 0.16, f"{vi:.2f}",
                      ha="center", va="bottom", fontsize=7.3, fontweight="bold", color=NAVY)
-    axes[1].annotate("OOF şişti\n(+0.57)", xy=(2, 87.38), xytext=(2.0, 88.25),
+    axes[1].annotate("OOF şişti\n(+0.65)", xy=(2, 87.38), xytext=(2.0, 88.25),
                      ha="center", fontsize=6.6, color=CORAL, fontweight="bold")
-    axes[1].annotate("DEV düştü\n(−0.50)", xy=(3, 85.0), xytext=(3.05, 85.95),
+    axes[1].annotate("DEV F1\n(−0.50*)", xy=(3, 85.0), xytext=(3.05, 85.95),
                      ha="center", fontsize=6.6, color=CORAL, fontweight="bold")
-    axes[1].annotate("50 modeli\ngeçti!", xy=(5, 82.6), xytext=(5.0, 83.65),
+    axes[1].annotate("v3 ile\neşdeğer", xy=(5, 82.55), xytext=(5.0, 83.60),
                      ha="center", fontsize=6.8, color=PURPLE, fontweight="bold")
-    axes[1].set_title("B) Öğretmen Yankısı Teşhisi & Bağımsız Öz-Damıtma (%)", fontsize=10.6, fontweight="bold", color=NAVY, pad=9)
+    axes[1].set_title("B) Öğretmen Yankısı (Aynı Sistem: meta_sym) & Öz-Damıtma (%)", fontsize=10.3, fontweight="bold", color=NAVY, pad=9)
     axes[1].set_xticks(xb)
     axes[1].set_xticklabels(cats_b, fontsize=7.1, rotation=22, ha="right", color="#334155")
     axes[1].set_ylim(80.5, 89.4)
@@ -343,7 +343,7 @@ def make_fig4_pipeline_arch() -> Path:
             "• MT v3 LLM parça çevirisi",
             "• Gruplu + budanmış yığma",
             "• Öğretmen yankısı ayrıldı",
-            "• 4-Enc Öz-Damıtma (0 LLM)",
+            "• 4-Enc Öz-Damıtma (indep)",
         ],
         EMERALD,
         ("ana: 84.43 / 91.77 / 87.35", "ss:  84.65 / 95.65 / 90.31"),
@@ -467,12 +467,12 @@ TEX_CONTENT = r"""\documentclass[10pt,a4paper]{article}
 \kpicardsub{emerald}{ANA v4 ARTIŞI (ss)}{\textbf{+5.93 / +10.06}}{F1 84.65 \textbullet\ Hard 90.31 (ind: 84.43/87.35)}\hfill
 \kpicardsub{teal}{EŞLİKÇİ meta\_sym (ss)}{\textbf{85.17 / 91.59}}{train ss OOF \#1 (87.73) \textbullet\ Soft 96.87}\hfill
 \kpicardsub{blueacc}{CODABENCH (48 TEMİZ)}{\textbf{\#13/\#6/\#5}}{two\_stg (meta: \#11/\#2/\#3*)}\hfill
-\kpicardsub{purpleacc}{ÖZ-DAMITMA (0 LLM)}{\textbf{82.19 / 86.60}}{4 kodlayıcı $>$ 50-ckpt v3!}
+\kpicardsub{purpleacc}{ÖZ-DAMITMA (META\_SYM)}{\textbf{82.14 / 86.31}}{4 kodlayıcı $\approx$ 50-ckpt v3!}
 
 \vspace{4pt}
 
 \callout{emerald}{mintbg}{%
-  \sffamily\footnotesize\textbf{\color{navy}Tek Paragrafta Final Özet:} İlk ara rapor (\texttt{8856901.pdf}) yalnız küçük kodlayıcılar ve yarışma kurallarına aykırı \emph{joint decoding} içeriyordu (\texttt{78.72 / 85.95 / 80.25} indep). \textbf{v2} ile tüm kurallara uyum sağladık; \textbf{v3} ile 5-kat OOF, NLLB-1.3B çeviri köprüsü ve düzeltilmiş \texttt{Qwen2.5-3B} ekleyip \texttt{82.91 / 96.00 / 89.11} (\emph{ss}) aldık. Final \textbf{v4} aşamasında Google Colab A100'de \textbf{\texttt{Latxa-8B}}, \textbf{\texttt{Qwen2.5-14B}} ve LLM tabanlı birebir parça çevirisi (\textbf{MT~v3}) eğittik; öğretmen yankısını temizleyip otomatik OOF budamalı (\texttt{EN 14/14, ES 7/15, EU 9/16, MIX 11/13}) simetrik meta-stacking kurduk. Önceden belirlenen \emph{train indep OOF} kuralıyla seçilen \textbf{ana sistemimiz \texttt{v4\_oof\_two\_stage\_sym}} (\texttt{OOF 86.38}), \textbf{\texttt{84.43 / 91.77 / 87.35} (\emph{indep})} ve \textbf{\texttt{84.65 / 95.65 / 90.31} (\emph{ss})} alır (48 temiz CodaBench kaydı içinde \textbf{\#13 F1 / \#6 Soft / \#5 Hard}). Eşlik eden \texttt{v4\_oof\_meta\_sym} ise \emph{train ss OOF}'ta birinci olup (\texttt{87.73}) \textbf{\texttt{85.17 / 96.87 / 91.59}} (\textbf{\#11 / \#2 / \#3}; tek \%100 aykırı hariç \#1 Soft) üretir. Ayrıca sıfır LLM kullanan 4 küçük damıtılmış kodlayıcımız tek geçişte (\emph{indep}) \textbf{\texttt{82.19 / 92.66 / 86.60}} ile eski 50 modelli \texttt{v3} sistemimizi geçti.
+  \sffamily\footnotesize\textbf{\color{navy}Tek Paragrafta Final Özet:} İlk ara rapor (\texttt{8856901.pdf}) yalnız küçük kodlayıcılar ve yarışma kurallarına aykırı \emph{joint decoding} içeriyordu (\texttt{78.72 / 85.95 / 80.25} indep). \textbf{v2} ile tüm kurallara uyum sağladık; \textbf{v3} ile 5-kat OOF, NLLB-1.3B çeviri köprüsü ve düzeltilmiş \texttt{Qwen2.5-3B} ekleyip \texttt{82.91 / 96.00 / 89.11} (\emph{ss}) aldık. Final \textbf{v4} aşamasında Google Colab A100'de \textbf{\texttt{Latxa-8B}}, \textbf{\texttt{Qwen2.5-14B}} ve LLM tabanlı birebir parça çevirisi (\textbf{MT~v3}) eğittik; damıtılmış öğrencileri öğretmen OOF hedeflerinden ayırıp otomatik OOF budamalı (\texttt{EN 14/14, ES 7/15, EU 9/16, MIX 11/13}) simetrik meta-stacking kurduk. Önceden belirlenen \emph{train indep OOF} kuralıyla seçilen \textbf{ana sistemimiz \texttt{v4\_oof\_two\_stage\_sym}} (\texttt{OOF 86.38}), \textbf{\texttt{84.43 / 91.77 / 87.35} (\emph{indep})} ve \textbf{\texttt{84.65 / 95.65 / 90.31} (\emph{ss})} alır (48 temiz CodaBench kaydı içinde varsayımsal \textbf{\#13 F1 / \#6 Soft / \#5 Hard}, gönderilmedi). Eşlik eden \texttt{v4\_oof\_meta\_sym} ise \emph{train ss OOF}'ta birinci olup (\texttt{87.73}) \textbf{\texttt{85.17 / 96.87 / 91.59}} (varsayımsal \textbf{\#11 / \#2 / \#3}; tek \%100 aykırı hariç \#1 Soft) üretir. Ayrıca 4 damıtılmış kodlayıcı LLM sınıflandırıcı olmadan tek geçişte (\emph{indep}) \textbf{\texttt{82.14 / 92.13 / 86.31}} ile 50 modelli \texttt{v3}'e eşdeğerdir (yeni ES/EU ifadeler için MT~v3 LLM çevirmeni yine gerekir).
 }
 
 % ==================== SECTION 1 ====================
@@ -544,7 +544,7 @@ v4 (Colab A100 + Bilim) & 8\,GB VRAM sınırı, Baskça darboğazı, NLLB fazla 
 İlk Rapor (\texttt{mDeBERTa-NLI} 3s) & 78.72 / 85.95 / 80.25 & 78.86 / 90.27 / 82.78* & -- & Referans (jnt* yasak) \\
 v2 \texttt{encoder\_uniform} (17 ckpt) & 79.92 / 87.89 / 81.47 & 80.26 / 90.87 / 83.39 & -- & +1.54 / +4.92 / +3.14 \\
 v3 \texttt{meta\_sym} (50 ckpt, 10 aile) & 82.08 / 91.95 / 86.33 & 82.91 / 96.00 / 89.11 & 85.61 & +4.19 / +10.05 / +8.86 \\
-\textbf{v4 Distill-Only} (4 enc, 0 LLM) & \textbf{82.19} / \textbf{92.66} / \textbf{86.60} & \emph{(tek geçişli öğrenci)} & 86.18 & \emph{indep $>$ v3 50-ckpt!} \\
+\textbf{v4 Distill-Only} (\texttt{meta\_sym} OOF) & \textbf{82.14} / 92.13 / 86.31 & \emph{(tek geçişli öğrenci)} & 86.27 & \emph{$\approx$ v3 50-ckpt} \\
 v4 Clean \texttt{uniform} (non-distill) & 83.57 / 88.39 / 84.01 & 83.80 / 92.07 / 86.72 & 85.37 & +5.08 / +6.12 / +6.47 \\
 v4 Clean \texttt{meta\_stack} & \textbf{84.75} / 90.90 / 86.96 & 84.83 / 94.33 / 89.34 & 86.14 & +6.11 / +8.38 / +9.09 \\
 v4 Clean \texttt{meta\_sym\_bal} & 84.71 / 90.52 / 86.58 & 84.95 / 94.34 / 89.44 & 86.09 & +6.23 / +8.39 / +9.19 \\
@@ -554,7 +554,7 @@ v4 Clean \texttt{meta\_sym} (\emph{top ss OOF}) & 84.32 / \textbf{92.60} / \text
 \end{tabularx}
 \end{center}
 \vspace{-2pt}
-\noindent{\scriptsize\color{slate}\emph{Not:} v4 Temiz Ana (\texttt{--family\_mode non\_distill --auto\_oof\_gap}) yalnız öğretmen yankısı içermeyen aileleri kullanır; kulvar başına seçilen aile sayıları: \textbf{EN 14/14, ES 7/15, EU 9/16, Karma 11/13}. \texttt{v4\_distill\_only} satırı \texttt{two\_stage\_sym (indep)} sonucudur.}
+\noindent{\scriptsize\color{slate}\emph{Not:} v4 Temiz Ana (\texttt{--family\_mode non\_distill --auto\_oof\_gap}) damıtılmamış aileleri kullanır (\textbf{EN 14/14, ES 7/15, EU 9/16, Karma 11/13}). \texttt{v4\_distill\_only} satırı \emph{train indep OOF} kuralının seçtiği \texttt{meta\_sym} (\texttt{OOF 86.27}) sonucudur.}
 
 \begin{center}
 \vspace{-3pt}
@@ -562,23 +562,23 @@ v4 Clean \texttt{meta\_sym} (\emph{top ss OOF}) & 84.32 / \textbf{92.60} / \text
 \vspace{-6pt}
 \end{center}
 
-\subsection*{3.2 Kulvar Bazlı Detaylı Sonuçlar ve \textsc{NegOth} F1 (\texttt{v4 Clean meta\_sym})}
+\subsection*{3.2 Kulvar Bazlı Detaylı Sonuçlar (\texttt{Ana: v4 two\_stage\_sym})}
 \vspace{-5pt}
 \begin{center}
 \setlength{\tabcolsep}{3.5pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}l c c c c@{}}
 \toprule
-\textbf{Kulvar (Seçili Aile)} & \textbf{İlk (\emph{indep})} & \textbf{v3 \texttt{meta\_sym} (\emph{indep} / \emph{ss})} & \textbf{v4 \texttt{meta\_sym} (\emph{indep} / \emph{ss})} & \textbf{Temiz Sıra (\emph{ss}: F1 / Hard)} \\
+\textbf{Kulvar (Seçili Aile)} & \textbf{İlk (\emph{indep})} & \textbf{v3 \texttt{meta\_sym} (\emph{indep} / \emph{ss})} & \textbf{v4 Ana \texttt{two\_stage\_sym} (\emph{indep} / \emph{ss})} & \textbf{Varsayımsal Sıra (\emph{ss})*} \\
 \midrule
-Track 1 — EN (14/14) & 83.66/89.89/86.64 & 85.75/92.42/89.89 \,|\, 86.81/96.03/92.78 & \textbf{86.99/93.86/90.97} \,|\, \textbf{88.62/97.47/94.58} {\scriptsize(NEG 69.6)} & F1 \textbf{\#4} / Hard \textbf{\#3} \\
-Track 2 — ES (7/15) & 78.78/87.36/80.51 & 82.85/92.42/87.00 \,|\, 83.76/96.39/89.89 & \textbf{84.06/92.42/87.73} \,|\, \textbf{84.69/97.11/91.34} {\scriptsize(NEG 63.7)} & F1 \#17 / Hard \textbf{\#4} \\
-Track 3 — EU (9/16) & 76.42/82.67/77.26 & 79.45/89.89/82.31 \,|\, 80.20/95.31/85.56 & \textbf{84.15/91.34/87.00} \,|\, \textbf{84.71/96.03/90.61} {\scriptsize(NEG 63.8)} & F1 \textbf{\#7} / Hard \textbf{\#2} \\
-Track 4 — Karma (11/13) & 76.02/83.87/76.59 & 80.26/93.08/86.10 \,|\, 80.86/96.27/88.21 & \textbf{82.09/92.78/87.30} \,|\, \textbf{82.66/96.87/89.83} {\scriptsize(NEG 60.0)} & F1 \#14 / Hard \textbf{\#4} \\
+Track 1 — EN (14/14) & 83.66/89.89/86.64 & 85.75/92.42/89.89 \,|\, 86.81/96.03/92.78 & \textbf{86.81/91.70/89.17} \,|\, \textbf{86.99/94.95/92.42} {\scriptsize(NEG 64.6)} & F1 \#14 / Hard \textbf{\#4} \\
+Track 2 — ES (7/15) & 78.78/87.36/80.51 & 82.85/92.42/87.00 \,|\, 83.76/96.39/89.89 & \textbf{84.61/92.78/88.09} \,|\, \textbf{84.51/96.39/90.61} {\scriptsize(NEG 63.8)} & F1 \#17 / Hard \#7 \\
+Track 3 — EU (9/16) & 76.42/82.67/77.26 & 79.45/89.89/82.31 \,|\, 80.20/95.31/85.56 & \textbf{83.64/90.61/85.56} \,|\, \textbf{84.34/94.58/89.17} {\scriptsize(NEG 64.0)} & F1 \#9 / Hard \textbf{\#4} \\
+Track 4 — Karma (11/13) & 76.02/83.87/76.59 & 80.26/93.08/86.10 \,|\, 80.86/96.27/88.21 & \textbf{82.66/92.00/86.58} \,|\, \textbf{82.75/96.69/89.05} {\scriptsize(NEG 62.5)} & F1 \#14 / Hard \textbf{\#5} \\
 \bottomrule
 \end{tabular}}
 \end{center}
-\noindent{\scriptsize\color{slate}\emph{CodaBench \#18038 Kıyaslama Kaynağı:} \texttt{results/codabench\_snapshot\_20261223.md} (23 Aralık 2026 17:58 GMT+3, 67 ALL-4 kaydı; 19 anomalili kayıt hariç \textbf{48 temiz takım}). Ana \texttt{two\_stage\_sym (ss)}: temiz \textbf{\#13 F1 / \#6 Soft / \#5 Hard} (ham \#29/\#22/\#20; kulvar Hard EN~\#4, ES~\#8, EU~\#4, MIX~\#5). Eşlikçi \texttt{meta\_sym (ss)}: temiz \textbf{\#11 F1 / \#2 Soft / \#3 Hard} (ham \#27/\#18/\#17; tek \%100 \texttt{adam\_wang} aykırısı hariç \#1 Soft).}
+\noindent{\scriptsize\color{slate}\emph{*CodaBench \#18038 Varsayımsal Sıralama (henüz v4 gönderimi yapılmadı):} \texttt{results/codabench\_snapshot\_20261223.md} (67 ALL-4, 19 anomalili kayıt hariç \textbf{48 temiz}). Ana \texttt{two\_stage\_sym (ss)}: \textbf{\#13/\#6/\#5} (ham \#29/\#22/\#20; ES Hard \#7 eşitlik kuralıyla). Eşlikçi \texttt{meta\_sym (ss)} (\texttt{85.17/96.87/91.59}): EN \texttt{88.62/97.47/94.58}, ES \texttt{84.69/97.11/91.34}, EU \texttt{84.71/96.03/90.61}, MIX \texttt{82.66/96.87/89.83}; varsayımsal \textbf{\#11/\#2/\#3} (tek \%100 \texttt{adam\_wang} hariç \#1 Soft).}
 
 \newpage
 
@@ -593,11 +593,11 @@ Track 4 — Karma (11/13) & 76.02/83.87/76.59 & 80.26/93.08/86.10 \,|\, 80.86/96
 
 \sloppy
 \begin{enumerate}[leftmargin=1.4em,itemsep=1.6pt,topsep=1pt]
-  \item \textbf{Çeviri Köprüsü Evrimi (\texttt{MT v1 $\to$ v2 $\to$ v3}):} \texttt{NLLB-1.3B} ifadelerin \%45,67'sine fazladan son nokta ekliyor ve kısa parçalara tam cümle uyduruyordu (\texttt{'0,56 \%'} $\to$ AB mevzuatı). \texttt{NLLB-3.3B} temizliğinde fazla nokta \textbf{\%0,00}'a inse de \texttt{'by weight'}/\texttt{'of the time'} uydurmaları sürdü. \textbf{\texttt{MT v3}} (\texttt{Latxa-8B} EU$\to$EN + \texttt{Qwen2.5-14B} ES$\to$EN katı parça çevirisi) aynı \texttt{DeBERTa-v3-large-NLI} modelinde tek başına \textbf{77.7 $\to$ 79.2 (+1.5 F1)} sağladı.
-  \item \textbf{Baskça Uzmanı LLM Atılımı (\texttt{Latxa-Llama-3.1-8B-Instruct}):} Google Colab A100-40GB üzerinde \texttt{bf16} LoRA ile eğitilen \texttt{v4-latxa-8b-eu}, EU'da \texttt{roberta-eus} (\texttt{73.2}) üstüne \textbf{+8.3 F1} (\texttt{81.5 ind / 83.5 ss}) ekledi. Çok dilli \texttt{v4-latxa-8b-multi} ise tek model olarak \textbf{\texttt{83.8 / 85.6 / 82.3} (\emph{indep})} alarak eski 50 modelli \texttt{v3} ensemble'ı tek başına geçti!
-  \item \textbf{Öğretmen Yankısı (Teacher Echo) Teşhisi:} Damıtılmış \texttt{L1--L4} öğrencilerini kendi öğretmenleriyle aynı OOF meta-stacker'a koymak, öğrenciler öğretmenin \emph{train} OOF dağılımını ezberlediği için \texttt{OOF} skorunu yapay şişirdi (\texttt{86.41 $\to$ 86.98}) ve \texttt{DEV}'i düşürdü (\texttt{85.08 $\to$ 84.58}). İkisini ayırmak (\texttt{--family\_mode non\_distill} / \texttt{distill\_only}) sorunu kökten çözdü.
-  \item \textbf{Otomatik OOF Aile Budaması (\texttt{--auto\_oof\_gap}):} İç içe 5-kat OOF taraması, İspanyolca'da zayıf kalan kodlayıcıları ve \texttt{v4-beto-xnli-es} (\texttt{72.3 ind}) ailesini otomatik eleyip \textbf{7/15} güçlü aile bıraktı; ES \emph{HardCons} sırası \textbf{\#10 $\to$ \#4}'e fırladı.
-  \item \textbf{Kural~1 Güvenli Öz-Damıtma (Sıfır LLM):} Yalnız \emph{train} OOF \emph{self-swap} öğretmeninden eğitilen 4 küçük kodlayıcı (\texttt{mDeBERTa}, \texttt{DeBERTa-L MT~v3}, \texttt{RoBERTa-L MT~v3}, \texttt{XLM-R-L}), tek geçişli \emph{indep} tahminde \textbf{\texttt{82.19 / 92.66 / 86.60}} alarak 50 modelli \texttt{v3}'ü üç metrikte de geçti.
+  \item \textbf{Çeviri Köprüsü Evrimi (\texttt{MT v1 $\to$ v2 $\to$ v3}):} \texttt{NLLB-1.3B} ifadelerin \%45,8'ine (3.229/7.045) fazladan son nokta ekliyordu. \texttt{NLLB-3.3B} temizliğinde fazla nokta \textbf{\%0,0}'a inse de ham çıktıda \texttt{'0,2 por ciento' $\to$ '0,2\% by weight'} gibi parça tamamlama artıkları sürdü. \textbf{\texttt{MT v3}} (\texttt{Latxa-8B} EU$\to$EN + \texttt{Qwen2.5-14B} ES$\to$EN) ile \texttt{DeBERTa-v3-large-NLI} \emph{indep} F1 \textbf{77.7 $\to$ 79.2} olurken HardCons \textbf{78.5 $\to$ 77.9} (\emph{ss} F1 78.3$\to$78.5) oldu; eğitim ayarları da (\texttt{max\_len} 64 vs.\ 96) farklı olduğundan fark yalnız çeviriye bağlanamaz.
+  \item \textbf{Baskça Uzmanı LLM Atılımı (\texttt{Latxa-Llama-3.1-8B-Instruct}):} Google Colab A100-40GB üzerinde \texttt{bf16} LoRA ile eğitilen \texttt{v4-latxa-8b-eu}, EU'da \texttt{roberta-eus} (\texttt{73.2}) üstüne \textbf{+8.3 F1} (\texttt{81.5 ind / 83.5 ss}) ekledi. Çok dilli \texttt{v4-latxa-8b-multi} ise tek model olarak \textbf{\texttt{83.8 F1}} (\emph{indep}) ile \texttt{v3} topluluğunu yalnız F1'de geçti (Soft 85.6 vs.\ 92.0, Hard 82.3 vs.\ 86.3).
+  \item \textbf{Öğretmen Yankısı Gözlemi:} Damıtılmış öğrencileri öğretmenleriyle aynı \texttt{meta\_sym} stacker'a koymak, aynı sistem içinde \texttt{OOF}'u \textbf{\texttt{86.33 $\to$ 86.98}} şişirirken \emph{self-swap} \texttt{DEV F1}'i \textbf{\texttt{85.08 $\to$ 84.58}} düşürdü (anlamlılık testi olmayan gözlem; bu nedenle ikisi ayrıldı).
+  \item \textbf{Otomatik OOF Aile Budaması (\texttt{--auto\_oof\_gap}):} İç içe 5-kat OOF taraması, İspanyolca'da 8 aileyi (yerel \texttt{v4-beto-xnli-es} \texttt{72.3 ind} dahil) otomatik eleyip \textbf{7/15} güçlü aile bıraktı.
+  \item \textbf{Kural~1 Güvenli Öz-Damıtma:} Yalnız \emph{train} OOF \emph{self-swap} öğretmeninden eğitilen 4 hafif kodlayıcı (\emph{train indep OOF} kazananı \texttt{meta\_sym}, \texttt{OOF 86.27}), LLM sınıflandırıcı olmadan tek geçişte \textbf{\texttt{82.14 / 92.13 / 86.31}} ile 50 modelli \texttt{v3}'e eşdeğerdir (\emph{kulvar bazında anlamlı fark yok}; yeni ES/EU ifadeler için MT~v3 çevirmeni yine gerekir).
 \end{enumerate}
 
 \subsection*{4.1 Tamamlanan 11 Yeni v4 Ailesi (55/55 Koşu, 0 Hata) ve Bootstrap Testi}
@@ -607,7 +607,7 @@ Track 4 — Karma (11/13) & 76.02/83.87/76.59 & 80.26/93.08/86.10 \,|\, 80.86/96
 \toprule
 \textbf{\sffamily v4 Ailesi (5/5 Kat)} & \textbf{Kaynak / Tür} & \textbf{Kapsam} & \textbf{DEV \emph{indep}} & \textbf{DEV \emph{ss}} & \textbf{Rol / Not} \\
 \midrule
-v4-latxa-8b-multi & Colab A100 (\texttt{bf16} LoRA) & ALL4 & \textbf{83.8}/85.6/\textbf{82.3} & 83.7/91.4/\textbf{85.8} & Tek başına $>$ v3 ensemble \\
+v4-latxa-8b-multi & Colab A100 (\texttt{bf16} LoRA) & ALL4 & \textbf{83.8}/85.6/\textbf{82.3} & 83.7/91.4/\textbf{85.8} & Yalnız F1'de $>$ v3 \\
 v4-latxa-8b-eu & Colab A100 (\texttt{bf16} LoRA) & EU & 81.5/81.6/78.3 & \textbf{83.5}/91.0/85.6 & Baskça uzman atılımı \\
 v4-qwen25-14b-native & Colab A100 (4-bit QLoRA) & ALL4 & 81.5/83.5/79.6 & 82.4/90.1/84.5 & ES \emph{ss} \textbf{86.5 F1} \\
 v4-qwen25-14b-enpivot-mtv3 & Colab A100 (4-bit QLoRA) & ALL4 & 79.7/85.2/78.9 & 79.5/90.4/81.8 & MT~v3 LLM pivot \\
@@ -622,7 +622,7 @@ v4-distill-xlmr-large-native & Yerel RTX (Öz-Damıtma) & ALL4 & 78.2/85.7/78.9 
 \bottomrule
 \end{tabularx}
 \end{center}
-\noindent{\scriptsize\color{slate}\emph{Not:} \texttt{Qwen3-14B} (\texttt{enable\_thinking=False}, \texttt{lora\_delta=0.46}) 3/5 katta Colab kredisi 1.5 birime inince durduruldu; yarım koşular \texttt{results/\_incomplete/} altına taşınıp final ensemble dışında bırakıldı. \textbf{5.000 tekrarlı \texttt{pair\_id} kümeli bootstrap} (\texttt{v4\_clean\_summary.json}, \texttt{two\_stage\_sym} kazananı): \textbf{v2'ye göre} 4/4 kulvar anlamlı (\emph{indep}: +2.77..+5.85 F1, +2.89..+9.09 H, $p \le 0.0312$; \emph{ss}: +3.25..+5.94 F1, +5.78..+9.27 H, $p \le 0.0372$). \textbf{v3'e göre}: EU \textbf{+4.19 F1} (\emph{ind}, $p=0.0036$), \textbf{+4.14 F1 / +3.61 H} (\emph{ss}, $p=0.0044/0.0360$); Karma \textbf{+2.40 F1} (\emph{ind}, $p<0.0001$), \textbf{+1.88 F1} (\emph{ss}, $p=0.0048$).}
+\noindent{\scriptsize\color{slate}\emph{Not:} \texttt{Qwen3-14B} (\texttt{enable\_thinking=False}, \texttt{lora\_delta=0.46}) 3/5 katta Colab kredisi 1.5 birime inince durduruldu; yarım koşular \texttt{results/\_incomplete/} altına taşınıp final ensemble dışında bırakıldı. \textbf{5.000 tekrarlı \texttt{pair\_id} kümeli bootstrap} (\texttt{v4\_clean\_summary.json}, \texttt{two\_stage\_sym} kazananı): \textbf{v2'ye göre} 4/4 kulvar anlamlı (\emph{indep}: +2.77..+5.85 F1, +2.89..+9.09 H, $p \le 0.0312$; \emph{ss}: +3.25..+5.94 F1, +5.78..+9.27 H, $p \le 0.0372$). \textbf{v3'e göre}: EU \textbf{+4.19 F1} (\emph{ind}, $p=0.0036$), \textbf{+4.14 F1 / +3.61 H} (\emph{ss}, $p=0.0044/0.0360$); Karma \textbf{+2.40 F1} (\emph{ind}, $p<0.0004$), \textbf{+1.88 F1} (\emph{ss}, $p=0.0048$).}
 
 % ==================== SECTION 5: HANDOFF & STUDY KIT ====================
 \newpage

@@ -719,13 +719,15 @@ def v4_main_table(lang: str) -> str:
     computed = bold_best(computed, skip=skip)
 
     cap = (
-        "v1$\\to$v4 dev results (\\%) for non-distilled models with nested-OOF grouped meta-stacking and automatic OOF gap pruning (\\texttt{--family\\_mode non\\_distill --auto\\_oof\\_gap}; EN 14/14, ES 7/15, EU 9/16, Mixed 11/13; zero \\emph{dev} leakage, zero teacher echo). "
-        "Primary winner \\emph{two\\_stage\\_sym} is selected strictly by pre-specified \\emph{train indep} OOF $\\frac{1}{2}(\\text{F1}+\\text{Hard})=86.38$ (vs.\\ 86.29 \\emph{meta\\_sym}); \\emph{meta\\_sym} leads \\emph{train self-swap} OOF (87.73 vs.\\ 87.59). "
+        "v1$\\to$v4 dev results (\\%) for non-distilled models with nested-OOF grouped meta-stacking and automatic OOF gap pruning (\\texttt{--family\\_mode non\\_distill --auto\\_oof\\_gap}; EN 14/14, ES 7/15, EU 9/16, Mixed 11/13). "
+        "Weights, pruning, and strategy selection use \\emph{train} OOF only; distilled students are excluded from this stack because they inherit teacher OOF predictions. "
+        "Primary winner \\emph{two\\_stage\\_sym} is selected by \\emph{train indep} OOF $\\frac{1}{2}(\\text{F1}+\\text{Hard})=86.38$ (vs.\\ 86.29 \\emph{meta\\_sym}); \\emph{meta\\_sym} leads \\emph{train self-swap} OOF (87.73 vs.\\ 87.59). "
         "$^{\\ddagger}$\\emph{joint}: disallowed file-level matching. Bold: best compliant/per-instance score per column."
         if lang == "en"
         else
-        "Damıtılmamış modellerde iç içe OOF gruplu meta-stacking ve otomatik OOF budama (\\texttt{--family\\_mode non\\_distill --auto\\_oof\\_gap}; EN 14/14, ES 7/15, EU 9/16, Karma 11/13; sıfır \\emph{dev} sızıntısı, sıfır öğretmen yankısı) ile v1$\\to$v4 dev sonuçları (\\%). "
-        "Ana kazanan \\emph{two\\_stage\\_sym}, önceden belirlenen \\emph{train indep} OOF $\\frac{1}{2}(\\text{F1}+\\text{Hard})=86.38$ kuralıyla seçilmiştir (\\emph{meta\\_sym}: 86.29); \\emph{meta\\_sym}, \\emph{train self-swap} OOF'ta öndedir (87.73 vs.\\ 87.59). "
+        "Damıtılmamış modellerde iç içe OOF gruplu meta-stacking ve otomatik OOF budama (\\texttt{--family\\_mode non\\_distill --auto\\_oof\\_gap}; EN 14/14, ES 7/15, EU 9/16, Karma 11/13) ile v1$\\to$v4 dev sonuçları (\\%). "
+        "Ağırlıklar, budama ve strateji seçimi yalnız \\emph{train} OOF ile yapılır; damıtılmış öğrenciler öğretmen OOF çıktılarını devraldığı için bu yığından ayrı tutulur. "
+        "Ana kazanan \\emph{two\\_stage\\_sym}, \\emph{train indep} OOF $\\frac{1}{2}(\\text{F1}+\\text{Hard})=86.38$ kuralıyla seçilmiştir (\\emph{meta\\_sym}: 86.29); \\emph{meta\\_sym}, \\emph{train self-swap} OOF'ta öndedir (87.73 vs.\\ 87.59). "
         "$^{\\ddagger}$\\emph{joint}: yasak dosya eşleştirmesi. Kalın: sütundaki en iyi kurala uygun değer."
     )
     lines = [
@@ -825,8 +827,8 @@ def v4_distill_table(lang: str) -> str:
             rows_spec.append((lbl, lambda t, m, k=fk: fams[k]["tracks"][t]["dev_indep"][m], False))
     for sk, lbl in [
         ("v4_uniform", "4-encoder distill uniform (indep)"),
-        ("v4_oof_meta_sym", "4-encoder distill meta\\_sym (indep)"),
-        ("v4_oof_two_stage_sym", "\\textbf{4-encoder distill two\\_stage\\_sym (indep)}"),
+        ("v4_oof_two_stage_sym", "4-encoder distill two\\_stage\\_sym (indep)"),
+        ("v4_oof_meta_sym", "\\textbf{4-encoder distill meta\\_sym [OOF win.] (indep)}"),
     ]:
         if sk in strats:
             rows_spec.append((lbl, lambda t, m, k=sk: strats[k]["tracks"][t]["dev_indep"][m], False))
@@ -840,12 +842,12 @@ def v4_distill_table(lang: str) -> str:
     computed = bold_best(computed, skip=skip)
 
     cap = (
-        "Standalone Rule-1-safe single-pass \\emph{indep} self-distillation results (\\%; 0 LLMs at inference, 0 teacher echo). "
-        "Four lightweight bidirectional encoders distilled from our strictly train-OOF \\emph{self-swap} teacher surpass the entire 50-checkpoint v3 ensemble on all three average metrics."
+        "Standalone Rule-1-safe single-pass \\emph{indep} self-distillation results (\\%, no LLM classifier at inference; unseen ES/EU phrases still require the MT~v3 LLM translator). "
+        "Under the \\emph{train indep} OOF rule, \\emph{meta\\_sym} is selected (OOF 86.27 vs.\\ 86.18 \\emph{two\\_stage\\_sym}), matching the 50-checkpoint v3 ensemble (82.14/92.13/86.31 vs.\\ 82.08/91.95/86.33; no significant per-track difference, F1 $p=0.60$--$0.84$, Hard $p=0.15$--$0.92$)."
         if lang == "en"
         else
-        "Tek geçişli, Kural~1'e \\%100 uygun \\emph{indep} öz-damıtma sonuçları (\\%; çıkarımda 0 LLM, 0 öğretmen yankısı). "
-        "Yalnız train-OOF \\emph{self-swap} öğretmeninden damıtılan dört hafif kodlayıcı, 50 checkpoint'li v3 topluluğunu üç ortalama metriğin tamamında geçmiştir."
+        "Tek geçişli, Kural~1'e uygun \\emph{indep} öz-damıtma sonuçları (\\%, çıkarımda LLM sınıflandırıcı yok; yeni ES/EU ifadeler için MT~v3 LLM çevirmeni yine gerekir). "
+        "\\emph{train indep} OOF kuralıyla \\emph{meta\\_sym} seçilir (OOF 86.27 vs.\\ 86.18 \\emph{two\\_stage\\_sym}) ve 50 checkpoint'li v3 topluluğuyla aynı düzeye ulaşır (82.14/92.13/86.31 vs.\\ 82.08/91.95/86.33; kulvar bazında anlamlı fark yok, F1 $p=0.60$--$0.84$, Hard $p=0.15$--$0.92$)."
     )
     lines = [
         "\\begin{table*}[t]",
