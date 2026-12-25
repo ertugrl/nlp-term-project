@@ -62,19 +62,19 @@ def make_fig1_progression() -> Path:
         "v3\n(50 ckpt, ind)",
         "v3\n(50 ckpt, ss)",
         "v4 Distill\n(4 enc, ind)",
-        "v4 Temiz\n(indep)",
-        "v4 Temiz\n(self-swap)",
+        "v4 Ana\n(two_stg, ss)",
+        "v4 Eşlikçi\n(meta_sym, ss)",
     ]
-    f1   = [78.72, 78.86, 80.26, 82.08, 82.91, 82.19, 84.32, 85.17]
-    soft = [85.95, 90.27, 90.87, 91.95, 96.00, 92.66, 92.60, 96.87]
-    hard = [80.25, 82.78, 83.39, 86.33, 89.11, 86.60, 88.25, 91.59]
-    colors = [GRAY_BAR, "#CBD5E1", "#60A5FA", "#2DD4BF", TEAL, PURPLE, "#34D399", EMERALD]
+    f1   = [78.72, 78.86, 80.26, 82.08, 82.91, 82.19, 84.65, 85.17]
+    soft = [85.95, 90.27, 90.87, 91.95, 96.00, 92.66, 95.65, 96.87]
+    hard = [80.25, 82.78, 83.39, 86.33, 89.11, 86.60, 90.31, 91.59]
+    colors = [GRAY_BAR, "#CBD5E1", "#60A5FA", "#2DD4BF", TEAL, PURPLE, "#10B981", "#047857"]
 
     fig, axes = plt.subplots(1, 3, figsize=(13.6, 4.5), constrained_layout=True)
     panels = [
-        (axes[0], "Ağırlıklı F1 (%)\n[Doğru sınıflandırma]", f1, (76, 88.2), "+6.45", "+6.31"),
-        (axes[1], "SoftCons (%)\n[Yön tutarlılığı]", soft, (83, 100.5), "+10.92", "+6.60"),
-        (axes[2], "HardCons (%)\n[İki yön de doğru]", hard, (77, 95.0), "+11.34", "+8.81"),
+        (axes[0], "Ağırlıklı F1 (%)\n[Doğru sınıflandırma]", f1, (76, 88.2), "+5.93", "+6.45"),
+        (axes[1], "SoftCons (%)\n[Yön tutarlılığı]", soft, (83, 100.5), "+9.70", "+10.92"),
+        (axes[2], "HardCons (%)\n[İki yön de doğru]", hard, (77, 95.0), "+10.06", "+11.34"),
     ]
     x = np.arange(len(labels))
     for ax, title, vals, ylim, d_ind, d_jnt in panels:
@@ -93,7 +93,7 @@ def make_fig1_progression() -> Path:
                     f"{v:.2f}", ha="center", va="bottom", fontsize=6.5, fontweight=fw, color=NAVY)
         ax.text(
             0.03, 0.96,
-            f"v4 ss vs ilk ind: {d_ind}\nv4 ss vs yasak jnt*: {d_jnt}",
+            f"two_stg vs ilk ind: {d_ind}\nmeta_sym vs ilk ind: {d_jnt}",
             transform=ax.transAxes, ha="left", va="top", fontsize=6.8, fontweight="bold",
             color=NAVY,
             bbox=dict(boxstyle="round,pad=0.32", facecolor="#ECFDF5", edgecolor=EMERALD, linewidth=0.9),
@@ -179,8 +179,8 @@ def make_fig2_per_track() -> Path:
     handles, lbls = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles, lbls, loc="upper center", bbox_to_anchor=(0.5, 1.05), ncol=4, frameon=False, fontsize=9.1)
     fig.suptitle(
-        "Kulvar Bazında Karşılaştırma ve CodaBench Temiz Sıralama (EN, ES, EU, Karma — dev, %)",
-        fontsize=12.8, fontweight="bold", color=NAVY, y=1.10,
+        "Kulvar Bazında Karşılaştırma ve CodaBench Sıralama — Eşlikçi meta_sym (48 Temiz Kayıt, dev, %)",
+        fontsize=12.4, fontweight="bold", color=NAVY, y=1.10,
     )
     out = FIG_DIR / "fig2_per_track.png"
     fig.savefig(out, dpi=300, bbox_inches="tight")
@@ -341,12 +341,12 @@ def make_fig4_pipeline_arch() -> Path:
             "• Colab A100: Latxa-8B bf16,",
             "  Qwen2.5-14B QLoRA, MT v3",
             "• MT v3 LLM parça çevirisi",
-            "• Gruplu + budanmış meta_sym",
+            "• Gruplu + budanmış yığma",
             "• Öğretmen yankısı ayrıldı",
             "• 4-Enc Öz-Damıtma (0 LLM)",
         ],
         EMERALD,
-        ("ind: 84.32 / 92.60 / 88.25", "ss:  85.17 / 96.87 / 91.59"),
+        ("ana: 84.43 / 91.77 / 87.35", "ss:  84.65 / 95.65 / 90.31"),
     )
 
     for x0, x1, txt, col in [
@@ -360,8 +360,8 @@ def make_fig4_pipeline_arch() -> Path:
 
     ax.text(64.0, 46.8, "DiCo-NLI (SemEval-2027 Task 2) Mimari Evrimi — Yerel RTX 5060 (8 GB) + Colab A100-40GB",
             ha="center", va="center", fontsize=12.6, fontweight="bold", color=NAVY)
-    ax.text(64.0, 1.4, "*joint = test dosyasında ters satırı metin eşleştirerek bulma (CodaBench Kural 1'e aykırıdır; yalnız analitik kıyas içindir).   CodaBench Temiz: #1 SoftCons / #3 HardCons / #11 F1.",
-            ha="center", va="center", fontsize=7.4, color=SLATE, style="italic")
+    ax.text(64.0, 1.4, "*joint = yasak dosya eşleştirmesi (yalnız analitik kıyas).   Ana: two_stage_sym (#13/#6/#5 of 48)   |   Eşlikçi: meta_sym (ss 85.17/96.87/91.59; #11/#2/#3).",
+            ha="center", va="center", fontsize=7.2, color=SLATE, style="italic")
 
     out = FIG_DIR / "fig4_pipeline_arch.png"
     fig.savefig(out, dpi=300, bbox_inches="tight")
@@ -464,15 +464,15 @@ TEX_CONTENT = r"""\documentclass[10pt,a4paper]{article}
 
 % ==================== KPI CARDS ====================
 \noindent
-\kpicardsub{emerald}{v4 F1 ARTIŞI (ss)}{\textbf{+6.45 puan}}{78.72 $\to$ \textbf{85.17} (ind: \textbf{84.32})}\hfill
-\kpicardsub{teal}{HARDCONS ARTIŞI (ss)}{\textbf{+11.34 puan}}{80.25 $\to$ \textbf{91.59} (ind: \textbf{88.25})}\hfill
-\kpicardsub{blueacc}{CODABENCH (47 TEMİZ)}{\textbf{\#1 / \#3 / \#11}}{Soft \#1 \textbullet\ Hard \#3 \textbullet\ F1 \#11}\hfill
+\kpicardsub{emerald}{ANA v4 ARTIŞI (ss)}{\textbf{+5.93 / +10.06}}{F1 84.65 \textbullet\ Hard 90.31 (ind: 84.43/87.35)}\hfill
+\kpicardsub{teal}{EŞLİKÇİ meta\_sym (ss)}{\textbf{85.17 / 91.59}}{train ss OOF \#1 (87.73) \textbullet\ Soft 96.87}\hfill
+\kpicardsub{blueacc}{CODABENCH (48 TEMİZ)}{\textbf{\#13/\#6/\#5}}{two\_stg (meta: \#11/\#2/\#3*)}\hfill
 \kpicardsub{purpleacc}{ÖZ-DAMITMA (0 LLM)}{\textbf{82.19 / 86.60}}{4 kodlayıcı $>$ 50-ckpt v3!}
 
 \vspace{4pt}
 
 \callout{emerald}{mintbg}{%
-  \sffamily\small\textbf{\color{navy}Tek Paragrafta Final Özet:} İlk ara rapor (\texttt{8856901.pdf}) yalnız küçük kodlayıcılar ve yarışma kurallarına aykırı \emph{joint decoding} içeriyordu (\texttt{78.72 / 85.95 / 80.25} indep). \textbf{v2} ile tüm kurallara uyum sağladık; \textbf{v3} ile 5-kat OOF, NLLB-1.3B çeviri köprüsü ve düzeltilmiş \texttt{Qwen2.5-3B} ekleyip \texttt{82.91 / 96.00 / 89.11} (\emph{ss}) aldık. Final \textbf{v4} aşamasında Google Colab A100'de \textbf{\texttt{Latxa-8B}} (Baskça uzmanı + çok dilli), \textbf{\texttt{Qwen2.5-14B}} ve LLM tabanlı birebir parça çevirisi (\textbf{MT~v3}) eğittik; ardından öğretmen yankısını temizleyip otomatik OOF budamalı simetrik meta-stacker (\texttt{v4\_oof\_meta\_sym}) ile \textbf{\texttt{85.17 / 96.87 / 91.59} (\emph{ss})} ve \textbf{\texttt{84.32 / 92.60 / 88.25} (\emph{indep})} skorlarına ulaştık. CodaBench'in 47 temiz takımı arasında \textbf{SoftCons \#1, HardCons \#3 (4 kulvarın hepsi Top-4!), F1 \#11} sıradayız. Ayrıca sıfır LLM kullanan 4 küçük damıtılmış kodlayıcımız tek geçişte (\emph{indep}) \textbf{\texttt{82.19 / 92.66 / 86.60}} ile eski 50 modelli \texttt{v3} sistemimizi geçti.
+  \sffamily\footnotesize\textbf{\color{navy}Tek Paragrafta Final Özet:} İlk ara rapor (\texttt{8856901.pdf}) yalnız küçük kodlayıcılar ve yarışma kurallarına aykırı \emph{joint decoding} içeriyordu (\texttt{78.72 / 85.95 / 80.25} indep). \textbf{v2} ile tüm kurallara uyum sağladık; \textbf{v3} ile 5-kat OOF, NLLB-1.3B çeviri köprüsü ve düzeltilmiş \texttt{Qwen2.5-3B} ekleyip \texttt{82.91 / 96.00 / 89.11} (\emph{ss}) aldık. Final \textbf{v4} aşamasında Google Colab A100'de \textbf{\texttt{Latxa-8B}}, \textbf{\texttt{Qwen2.5-14B}} ve LLM tabanlı birebir parça çevirisi (\textbf{MT~v3}) eğittik; öğretmen yankısını temizleyip otomatik OOF budamalı (\texttt{EN 14/14, ES 7/15, EU 9/16, MIX 11/13}) simetrik meta-stacking kurduk. Önceden belirlenen \emph{train indep OOF} kuralıyla seçilen \textbf{ana sistemimiz \texttt{v4\_oof\_two\_stage\_sym}} (\texttt{OOF 86.38}), \textbf{\texttt{84.43 / 91.77 / 87.35} (\emph{indep})} ve \textbf{\texttt{84.65 / 95.65 / 90.31} (\emph{ss})} alır (48 temiz CodaBench kaydı içinde \textbf{\#13 F1 / \#6 Soft / \#5 Hard}). Eşlik eden \texttt{v4\_oof\_meta\_sym} ise \emph{train ss OOF}'ta birinci olup (\texttt{87.73}) \textbf{\texttt{85.17 / 96.87 / 91.59}} (\textbf{\#11 / \#2 / \#3}; tek \%100 aykırı hariç \#1 Soft) üretir. Ayrıca sıfır LLM kullanan 4 küçük damıtılmış kodlayıcımız tek geçişte (\emph{indep}) \textbf{\texttt{82.19 / 92.66 / 86.60}} ile eski 50 modelli \texttt{v3} sistemimizi geçti.
 }
 
 % ==================== SECTION 1 ====================
@@ -505,7 +505,7 @@ Etiket & Anlamı & Günlük Hayat Örneği \\
 
 \begin{center}
 \vspace{-4pt}
-\includegraphics[width=0.90\textwidth,height=4.7cm,keepaspectratio]{figs/fig4_pipeline_arch.png}
+\includegraphics[width=0.90\textwidth,height=4.3cm,keepaspectratio]{figs/fig4_pipeline_arch.png}
 \vspace{-5pt}
 \end{center}
 
@@ -548,8 +548,8 @@ v3 \texttt{meta\_sym} (50 ckpt, 10 aile) & 82.08 / 91.95 / 86.33 & 82.91 / 96.00
 v4 Clean \texttt{uniform} (non-distill) & 83.57 / 88.39 / 84.01 & 83.80 / 92.07 / 86.72 & 85.37 & +5.08 / +6.12 / +6.47 \\
 v4 Clean \texttt{meta\_stack} & \textbf{84.75} / 90.90 / 86.96 & 84.83 / 94.33 / 89.34 & 86.14 & +6.11 / +8.38 / +9.09 \\
 v4 Clean \texttt{meta\_sym\_bal} & 84.71 / 90.52 / 86.58 & 84.95 / 94.34 / 89.44 & 86.09 & +6.23 / +8.39 / +9.19 \\
-v4 Clean \texttt{two\_stage\_sym} (\texttt{winner}) & 84.43 / 91.77 / 87.35 & 84.65 / 95.65 / 90.31 & \textbf{86.38} & +5.93 / +9.70 / +10.06 \\
-\textbf{v4 Clean \texttt{meta\_sym} (En İyi Genel)} & 84.32 / \textbf{92.60} / \textbf{88.25} & \textbf{85.17} / \textbf{96.87} / \textbf{91.59} & 86.29 & \textbf{+6.45 / +10.92 / +11.34} \\
+\textbf{v4 Clean \texttt{two\_stage\_sym} (Ana Kazanan)} & \textbf{84.43} / 91.77 / 87.35 & 84.65 / 95.65 / 90.31 & \textbf{86.38} & +5.93 / +9.70 / +10.06 \\
+v4 Clean \texttt{meta\_sym} (\emph{top ss OOF}) & 84.32 / \textbf{92.60} / \textbf{88.25} & \textbf{85.17} / \textbf{96.87} / \textbf{91.59} & 86.29 & +6.45 / +10.92 / +11.34 \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -578,7 +578,7 @@ Track 4 — Karma (11/13) & 76.02/83.87/76.59 & 80.26/93.08/86.10 \,|\, 80.86/96
 \bottomrule
 \end{tabular}}
 \end{center}
-\noindent{\scriptsize\color{slate}\emph{CodaBench \#18038 Kıyaslama Kaynağı:} 23 Aralık 2026 17:58 GMT+3 Geliştirme tablosu (67 ALL-4 kaydı; 4 kulvarı birebir kopya/1.000 altın olan 20 anomalili kayıt çıkarıldıktan sonra \textbf{47 temiz takım}). \texttt{v4 meta\_sym (ss)}: Temiz \textbf{\#1/47 SoftCons, \#3/47 HardCons, \#11/47 F1} (ham: \#18/\#17/\#27). Top-10 F1 eşiği \texttt{85.24} ($-$0.07), Top-3 F1 \texttt{87.53} ($-$2.36).}
+\noindent{\scriptsize\color{slate}\emph{CodaBench \#18038 Kıyaslama Kaynağı:} \texttt{results/codabench\_snapshot\_20261223.md} (23 Aralık 2026 17:58 GMT+3, 67 ALL-4 kaydı; 19 anomalili kayıt hariç \textbf{48 temiz takım}). Ana \texttt{two\_stage\_sym (ss)}: temiz \textbf{\#13 F1 / \#6 Soft / \#5 Hard} (ham \#29/\#22/\#20; kulvar Hard EN~\#4, ES~\#8, EU~\#4, MIX~\#5). Eşlikçi \texttt{meta\_sym (ss)}: temiz \textbf{\#11 F1 / \#2 Soft / \#3 Hard} (ham \#27/\#18/\#17; tek \%100 \texttt{adam\_wang} aykırısı hariç \#1 Soft).}
 
 \newpage
 
@@ -646,8 +646,8 @@ v4-distill-xlmr-large-native & Yerel RTX (Öz-Damıtma) & ALL4 & 78.2/85.7/78.9 
 \toprule
 \textbf{\sffamily Dosya / Klasör} & \textbf{Ne İşe Yarar?} \\
 \midrule
-repo\textbackslash report\textbackslash build\textbackslash main.pdf & Final İngilizce ACL makale PDF'i (13 sayfa, v4 tabloları + bootstrap, 0 hata) \\
-repo\textbackslash report\textbackslash build\textbackslash main\_tr.pdf & Final Türkçe ACL makale PDF'i (13 sayfa, aynı içerik, 0 hata) \\
+repo\textbackslash report\textbackslash build\textbackslash main.pdf & Final İngilizce ACL makale PDF'i (4 sayfa gövde + ekler, 11 sayfa, 0 hata) \\
+repo\textbackslash report\textbackslash build\textbackslash main\_tr.pdf & Final Türkçe ACL makale PDF'i (4 sayfa gövde + ekler, 10 sayfa, 0 hata) \\
 SEMEVAL\_ILERLEME\_VE\_KIYAS\_RAPORU.pdf & Bu belge: görsel kıyas, v1$\to$v4 özeti ve ajan devir rehberi \\
 SONUCLAR\_VE\_ANALIZ\_V4.md & Final v4 teknik rapor, bootstrap p-değerleri, CodaBench ve Ocak test komutları \\
 sunum\_ve\_calisma\_paketi\textbackslash & \texttt{01} Hocaya 12 slayt konuşma notu, \texttt{02} 15 zor soru--cevap, \texttt{03} mimari \& 2 saatlik çalışma haritası \\

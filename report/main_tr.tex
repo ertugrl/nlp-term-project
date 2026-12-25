@@ -25,6 +25,10 @@
 
 % Top-align float-only pages (appendix table) instead of centring them vertically.
 \makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpsep}{2em}\setlength{\@fpbot}{0pt plus 1fil}\setlength{\@dblfptop}{0pt}\setlength{\@dblfpsep}{2em}\setlength{\@dblfpbot}{0pt plus 1fil}\makeatother
+\renewcommand{\dbltopfraction}{0.88}
+\setcounter{dbltopnumber}{2}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{8pt plus 2pt minus 2pt}
 
 \newcommand{\EQ}{\textsc{Eq}\xspace}
 \newcommand{\FE}{\textsc{Fwd}\xspace}
@@ -32,7 +36,7 @@
 \newcommand{\NO}{\textsc{NegOth}\xspace}
 \newcommand{\Rev}{\mathrm{Rev}}
 
-\title{Tasarım Gereği Tutarlı: Yön Duyarlı İnce Taneli NLI için\\Ortak Çift Yönlü Çözümleme (DiCo-NLI)}
+\title{Tasarım Gereği Tutarlı: Yön Duyarlı İnce Taneli NLI için\\Ters-Çevirme Eşdeğişken Meta-Stacking (DiCo-NLI)}
 
 \author{Metin Ertekin Küçük \quad Ertuğrul Şahin \quad Bekir Okudurlar \quad Mungunsarnai Tumurkhuu \\
   İstanbul Teknik Üniversitesi \\

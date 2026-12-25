@@ -701,8 +701,8 @@ def v4_main_table(lang: str) -> str:
         ("v4_uniform", "v4 clean uniform (indep)", "\\quad + self-swap"),
         ("v4_oof_meta_stack", "v4 clean meta\\_stack (indep)", "\\quad + self-swap"),
         ("v4_oof_meta_sym_bal", "v4 clean meta\\_sym\\_bal (indep)", "\\quad + self-swap"),
-        ("v4_oof_two_stage_sym", "v4 clean two\\_stage\\_sym (indep)", "\\quad + self-swap"),
-        ("v4_oof_meta_sym", "\\textbf{v4 clean meta\\_sym (indep)}", "\\quad \\textbf{+ self-swap}"),
+        ("v4_oof_meta_sym", "v4 clean meta\\_sym [top ss OOF] (indep)", "\\quad + self-swap"),
+        ("v4_oof_two_stage_sym", "\\textbf{v4 clean two\\_stage\\_sym [OOF win.] (indep)}", "\\quad \\textbf{+ self-swap}"),
     ]
     for sk, lbl_i, lbl_s in ens_specs:
         if sk not in strats:
@@ -719,16 +719,14 @@ def v4_main_table(lang: str) -> str:
     computed = bold_best(computed, skip=skip)
 
     cap = (
-        "Complete v1$\\to$v4 dev results (\\%) for non-distilled models with nested-OOF grouped meta-stacking and automatic per-track OOF gap pruning (\\texttt{--family\\_mode non\\_distill --auto\\_oof\\_gap}; zero \\emph{dev} leakage and zero teacher echo). "
-        "\\emph{indep}: strictly Rule-1 compliant single-pass inference. "
-        "\\emph{self-swap}: per-instance symmetric scoring (Issue~\\#3 pending). "
-        "$^{\\ddagger}$\\emph{joint}: file-level matching (disallowed under CodaBench Rule~1). Bold: best compliant/per-instance value per column."
+        "v1$\\to$v4 dev results (\\%) for non-distilled models with nested-OOF grouped meta-stacking and automatic OOF gap pruning (\\texttt{--family\\_mode non\\_distill --auto\\_oof\\_gap}; EN 14/14, ES 7/15, EU 9/16, Mixed 11/13; zero \\emph{dev} leakage, zero teacher echo). "
+        "Primary winner \\emph{two\\_stage\\_sym} is selected strictly by pre-specified \\emph{train indep} OOF $\\frac{1}{2}(\\text{F1}+\\text{Hard})=86.38$ (vs.\\ 86.29 \\emph{meta\\_sym}); \\emph{meta\\_sym} leads \\emph{train self-swap} OOF (87.73 vs.\\ 87.59). "
+        "$^{\\ddagger}$\\emph{joint}: disallowed file-level matching. Bold: best compliant/per-instance score per column."
         if lang == "en"
         else
-        "Damıtılmamış modellerde iç içe OOF gruplu meta-stacking ve otomatik track bazlı OOF budama (\\texttt{--family\\_mode non\\_distill --auto\\_oof\\_gap}; sıfır \\emph{dev} sızıntısı ve sıfır öğretmen yankısı) ile v1$\\to$v4 tam dev sonuçları (\\%). "
-        "\\emph{indep}: Kural~1'e tam uygun tek geçişli tahmin. "
-        "\\emph{self-swap}: örnek başına simetrik puanlama (Issue~\\#3 beklemede). "
-        "$^{\\ddagger}$\\emph{joint}: dosya düzeyinde eşleştirme (CodaBench Kural~1'e aykırı). Kalın: sütundaki en iyi kurala uygun / örnek başına değer."
+        "Damıtılmamış modellerde iç içe OOF gruplu meta-stacking ve otomatik OOF budama (\\texttt{--family\\_mode non\\_distill --auto\\_oof\\_gap}; EN 14/14, ES 7/15, EU 9/16, Karma 11/13; sıfır \\emph{dev} sızıntısı, sıfır öğretmen yankısı) ile v1$\\to$v4 dev sonuçları (\\%). "
+        "Ana kazanan \\emph{two\\_stage\\_sym}, önceden belirlenen \\emph{train indep} OOF $\\frac{1}{2}(\\text{F1}+\\text{Hard})=86.38$ kuralıyla seçilmiştir (\\emph{meta\\_sym}: 86.29); \\emph{meta\\_sym}, \\emph{train self-swap} OOF'ta öndedir (87.73 vs.\\ 87.59). "
+        "$^{\\ddagger}$\\emph{joint}: yasak dosya eşleştirmesi. Kalın: sütundaki en iyi kurala uygun değer."
     )
     lines = [
         "\\begin{table*}[t]",
@@ -743,7 +741,7 @@ def v4_main_table(lang: str) -> str:
         "\\midrule",
     ]
     for i, (name, txt) in enumerate(computed):
-        if i in (2, 4, 6) or name.startswith("v4 clean uniform") or name.startswith("\\textbf{v4 clean meta"):
+        if i in (2, 4, 6) or name.startswith("v4 clean uniform") or name.startswith("\\textbf{v4 clean two"):
             lines.append("\\midrule")
         lines.append(f"{name} & " + " & ".join(txt) + " \\\\")
     lines += [
@@ -771,11 +769,11 @@ def v4_boot_table(lang: str) -> str:
         ("v4_ss_vs_v4_ind", "v4 winner (ss) vs. v4 (ind)"),
     ]
     cap = (
-        "Paired cluster bootstrap tests (5{,}000 resamples over source \\texttt{pair\\_id}s) for the clean v4 OOF winner on dev. "
+        "Paired cluster bootstrap tests (5{,}000 resamples over source \\texttt{pair\\_id}s) for the primary OOF winner \\emph{v4\\_oof\\_two\\_stage\\_sym} on dev. "
         "Cells report $\\Delta$F1\\,/\\,$\\Delta$HardCons in percentage points (bold if two-sided $p<0.05$)."
         if lang == "en"
         else
-        "Temiz v4 OOF kazananı için dev üzerinde kaynak \\texttt{pair\\_id} kümeli bootstrap testleri (5.000 tekrar). "
+        "Ana OOF kazananı \\emph{v4\\_oof\\_two\\_stage\\_sym} için dev üzerinde kaynak \\texttt{pair\\_id} kümeli bootstrap testleri (5.000 tekrar). "
         "Hücreler yüzde puan cinsinden $\\Delta$F1\\,/\\,$\\Delta$HardCons farklarını gösterir (iki yönlü $p<0.05$ ise kalın)."
     )
     def fmt_cell(rec):
