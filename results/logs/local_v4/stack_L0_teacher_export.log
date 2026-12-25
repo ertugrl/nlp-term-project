@@ -1,0 +1,43 @@
+
+=== 2026-12-24T21:05:19.092313 CMD: D:\SemEval\repo\.venv\Scripts\python.exe src/stack_and_eval_v4.py --mt_cache D:\SemEval\repo\results\mt_cache\llm_clean_to_en.json --out_summary D:\SemEval\repo\results\v4_local_live_summary.json --out_best D:\SemEval\repo\results\v4_local_live_best.json --export_teacher_oof D:\SemEval\repo\results\v4_teacher_oof --teacher_strategy best_ss --no_bootstrap ===
+[stack_v4] discovered=18 families (7 v4-*) | surface_mt=llm_clean_to_en.json (7045) | max_oof_gap=0.08 | lightgbm=no
+[stack_v4] teacher_strategy=v4_oof_meta_sym (OOF_ss_scores={'v4_uniform': 86.52, 'v4_oof_meta_stack': 87.25, 'v4_oof_meta_sym': 87.52, 'v4_oof_meta_sym_bal': 87.15, 'v4_oof_two_stage_sym': 87.45, 'v4_oof_meta_blend_sym': 87.38, 'v4_oof_meta_sym_cal': 86.93, 'v4_oof_meta_blend_sym_cal': 87.02})
+
+=== V4 INDIVIDUAL FAMILIES (5-fold OOF & dev) ===
+  enpivot-deberta-large-nli          [ALL4] DEV_ind=77.7/85.7/78.5  DEV_ss=78.3/90.7/82.1
+  enpivot-deberta-large-tasksource   [ALL4] DEV_ind=77.9/84.5/77.4  DEV_ss=77.9/89.7/80.6
+  enpivot-roberta-large-nli          [ALL4] DEV_ind=78.4/83.2/77.5  DEV_ss=78.7/90.4/82.1
+  mdeberta-tasksource-pooled         [ALL4] DEV_ind=77.9/86.6/80.0  DEV_ss=78.1/89.8/82.0
+  mdeberta-xnli-pooled               [ALL4] DEV_ind=79.4/87.9/81.1  DEV_ss=79.4/90.9/82.9
+  roberta-eus-large                  [EU  ] DEV_ind=73.2/81.2/71.8  DEV_ss=73.0/90.3/75.8
+  xlmr-large-xnli-pooled             [ALL4] DEV_ind=78.2/87.0/79.8  DEV_ss=79.1/92.9/83.8
+  bge-m3-pooled                      [ALL4] DEV_ind=77.1/86.1/77.4  DEV_ss=76.9/91.2/80.6
+  qwen-qlora-pooled                  [EN  ] DEV_ind=84.8/84.8/83.4  DEV_ss=86.9/93.5/90.3
+  qwen-qlora-pooled                  [ES  ] DEV_ind=82.2/84.5/80.5  DEV_ss=83.4/93.1/86.3
+  qwen-qlora-pooled                  [EU  ] DEV_ind=67.5/76.5/66.1  DEV_ss=68.4/85.2/71.8
+  enpivot-qwen-qlora                 [ALL4] DEV_ind=79.1/82.4/76.9  DEV_ss=80.4/91.6/82.9
+  v4-deberta-large-nli-mtv3          [ALL4] DEV_ind=79.2/84.5/77.9  DEV_ss=78.5/88.9/80.4
+  v4-deberta-large-tasksource-mtv3   [ALL4] DEV_ind=78.2/85.7/77.8  DEV_ss=78.3/89.8/80.2
+  v4-latxa-8b-eu                     [EU  ] DEV_ind=81.5/81.6/78.3  DEV_ss=83.5/91.0/85.6
+  v4-latxa-8b-multi                  [ALL4] DEV_ind=83.8/85.6/82.3  DEV_ss=83.7/91.4/85.8
+  v4-qwen25-14b-enpivot-mtv3         [ALL4] DEV_ind=79.7/85.2/78.9  DEV_ss=79.5/90.4/81.8
+  v4-qwen25-14b-native               [ALL4] DEV_ind=81.5/83.5/79.6  DEV_ss=82.4/90.1/84.5
+
+=== V4 ENSEMBLE / STACKING STRATEGIES (4-track avg; global winner=v4_oof_two_stage_sym) ===
+  v4_uniform                 OOF_sel=85.64 OOF_ind=84.63/86.65 | DEV_ind=83.53/89.09/84.57 | DEV_ss=83.72/92.37/86.94
+  v4_oof_meta_stack          OOF_sel=86.11 OOF_ind=84.94/87.28 | DEV_ind=84.89/90.67/86.76 | DEV_ss=84.80/94.12/89.06
+  v4_oof_meta_sym            OOF_sel=86.33 OOF_ind=84.38/88.28 | DEV_ind=84.22/92.36/88.16 | DEV_ss=85.08/96.71/91.28
+  v4_oof_meta_sym_bal        OOF_sel=85.97 OOF_ind=84.84/87.10 | DEV_ind=84.89/90.63/86.73 | DEV_ss=85.02/94.10/89.32
+  v4_oof_two_stage_sym       OOF_sel=86.41 OOF_ind=84.56/88.26 | DEV_ind=84.16/91.23/86.93 | DEV_ss=84.53/95.47/90.18
+  v4_oof_meta_blend_sym      OOF_sel=86.31 OOF_ind=84.70/87.92 | DEV_ind=84.47/91.16/87.03 | DEV_ss=84.55/95.01/89.79
+  v4_oof_meta_sym_cal        OOF_sel=85.99 OOF_ind=84.56/87.43 | DEV_ind=84.34/90.58/86.25 | DEV_ss=84.67/93.98/88.67
+  v4_oof_meta_blend_sym_cal  OOF_sel=86.21 OOF_ind=84.83/87.58 | DEV_ind=84.61/90.24/86.15 | DEV_ss=84.51/93.88/88.51
+  v4_pertrack_winner         OOF_sel=86.46 OOF_ind=84.62/88.30 | DEV_ind=84.18/92.00/87.44 | DEV_ss=84.83/96.16/90.64
+  v4_winner                  OOF_sel=86.41 OOF_ind=84.56/88.26 | DEV_ind=84.16/91.23/86.93 | DEV_ss=84.53/95.47/90.18
+
+=== TARGET GAP SUMMARY (vs v3 & clean Top-3 goal) ===
+  INDEP    : 84.16 / 91.23 / 86.93 | vs v3 (+2.08 F1, +0.60 Hard) | gap to Top-3 (87.5/91.5): -3.34 F1, -4.57 Hard
+  SELFSWAP : 84.53 / 95.47 / 90.18 | vs v3 (+1.62 F1, +1.07 Hard) | gap to Top-3 (87.5/91.5): -2.97 F1, -1.32 Hard
+[stack_v4] exported strictly-OOF teacher self-swap CSVs -> D:\SemEval\repo\results\v4_teacher_oof
+Saved D:\SemEval\repo\results\v4_local_live_summary.json and D:\SemEval\repo\results\v4_local_live_best.json
+=== EXIT 0 ===

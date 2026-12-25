@@ -1,0 +1,43 @@
+{
+  "model": "sileod/deberta-v3-large-tasksource-nli",
+  "train_tracks": [
+    "track1",
+    "track2",
+    "track3"
+  ],
+  "eval_tracks": [
+    "track1",
+    "track2",
+    "track3",
+    "track4"
+  ],
+  "run_name": "v4-deberta-large-tasksource-mtv3_f3",
+  "fold": 3,
+  "n_folds": 5,
+  "seed": 42,
+  "epochs": 4,
+  "lr": 1.5e-05,
+  "bs": 32,
+  "micro_bs": 16,
+  "max_len": 96,
+  "warmup": 0.1,
+  "wd": 0.01,
+  "precision": "bf16",
+  "aug_neg_weight": 0.35,
+  "cons_lambda": 0.25,
+  "cons_warmup_epochs": 1,
+  "label_smoothing": 0.05,
+  "lang_prefix": false,
+  "en_pivot": true,
+  "mt_cache": "/content/nlp-term-project/results/mt_cache/llm_clean_to_en.json",
+  "mt_model": "mtv3-llm",
+  "mt_track_weight": 0.5,
+  "teacher_oof_dir": null,
+  "distill_alpha": 0.0,
+  "distill_temp": 1.5,
+  "eval_bs": 128,
+  "runs_root": "/content/drive/MyDrive/SemEval_DiCoNLI_v4/runs",
+  "models_root": "/content/drive/MyDrive/SemEval_DiCoNLI_v4/models",
+  "save_model": true,
+  "skip_existing": true
+}

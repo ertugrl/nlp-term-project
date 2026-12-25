@@ -1,0 +1,93 @@
+{
+  "best_epoch": 1,
+  "best_select_score": 0.7652082228260575,
+  "load_in_4bit": true,
+  "distilled": false,
+  "peak_vram_gb": 17.59,
+  "elapsed_s": 3224.3,
+  "fold": 3,
+  "epochs": [
+    {
+      "epoch": 1,
+      "ce": 0.9366179341253273,
+      "kl": 0.0,
+      "cons": 0.042453894434197184,
+      "lora_delta": 0.54109,
+      "val_mean_weighted_f1": 0.780416445652115,
+      "val_mean_hard_cons": 0.75,
+      "val_select_score": 0.7652082228260575,
+      "peak_vram_gb": 17.56,
+      "val": {
+        "track1": {
+          "weighted_f1": 0.8524868421718221,
+          "soft_cons": 0.875,
+          "hard_cons": 0.83984375,
+          "macro_f1": 0.8355937155553288,
+          "accuracy": 0.8519736842105263,
+          "n": 608,
+          "pairs": 256
+        },
+        "track2": {
+          "weighted_f1": 0.8156401409143218,
+          "soft_cons": 0.85546875,
+          "hard_cons": 0.79296875,
+          "macro_f1": 0.7987511361914862,
+          "accuracy": 0.8125,
+          "n": 608,
+          "pairs": 256
+        },
+        "track3": {
+          "weighted_f1": 0.6731223538702007,
+          "soft_cons": 0.74609375,
+          "hard_cons": 0.6171875,
+          "macro_f1": 0.6517839216082233,
+          "accuracy": 0.6611842105263158,
+          "n": 608,
+          "pairs": 256
+        }
+      },
+      "elapsed_s": 1254.9
+    },
+    {
+      "epoch": 2,
+      "ce": 0.4474340404755685,
+      "kl": 0.0,
+      "cons": 0.01673843969744863,
+      "lora_delta": 0.567284,
+      "val_mean_weighted_f1": 0.7697764677965062,
+      "val_mean_hard_cons": 0.75390625,
+      "val_select_score": 0.7618413588982531,
+      "peak_vram_gb": 17.59,
+      "val": {
+        "track1": {
+          "weighted_f1": 0.8206439157456358,
+          "soft_cons": 0.875,
+          "hard_cons": 0.8203125,
+          "macro_f1": 0.8016903275780851,
+          "accuracy": 0.8207236842105263,
+          "n": 608,
+          "pairs": 256
+        },
+        "track2": {
+          "weighted_f1": 0.8059137536573088,
+          "soft_cons": 0.859375,
+          "hard_cons": 0.80078125,
+          "macro_f1": 0.7850647702245022,
+          "accuracy": 0.8042763157894737,
+          "n": 608,
+          "pairs": 256
+        },
+        "track3": {
+          "weighted_f1": 0.6827717339865741,
+          "soft_cons": 0.765625,
+          "hard_cons": 0.640625,
+          "macro_f1": 0.6594818015863196,
+          "accuracy": 0.6726973684210527,
+          "n": 608,
+          "pairs": 256
+        }
+      },
+      "elapsed_s": 2520.0
+    }
+  ]
+}

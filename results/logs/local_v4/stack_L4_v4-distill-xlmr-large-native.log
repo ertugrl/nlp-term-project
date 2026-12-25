@@ -1,0 +1,45 @@
+
+=== 2026-12-25T09:42:07.721456 CMD: D:\SemEval\repo\.venv\Scripts\python.exe src/stack_and_eval_v4.py --mt_cache D:\SemEval\repo\results\mt_cache\llm_clean_to_en.json --out_summary D:\SemEval\repo\results\v4_local_live_summary.json --out_best D:\SemEval\repo\results\v4_local_live_best.json --no_bootstrap ===
+[stack_v4] discovered=22 families (11 v4-*) | surface_mt=llm_clean_to_en.json (7045) | max_oof_gap=0.08 | lightgbm=no
+
+=== V4 INDIVIDUAL FAMILIES (5-fold OOF & dev) ===
+  enpivot-deberta-large-nli          [ALL4] DEV_ind=77.7/85.7/78.5  DEV_ss=78.3/90.7/82.1
+  enpivot-deberta-large-tasksource   [ALL4] DEV_ind=77.9/84.5/77.4  DEV_ss=77.9/89.7/80.6
+  enpivot-roberta-large-nli          [ALL4] DEV_ind=78.4/83.2/77.5  DEV_ss=78.7/90.4/82.1
+  mdeberta-tasksource-pooled         [ALL4] DEV_ind=77.9/86.6/80.0  DEV_ss=78.1/89.8/82.0
+  mdeberta-xnli-pooled               [ALL4] DEV_ind=79.4/87.9/81.1  DEV_ss=79.4/90.9/82.9
+  roberta-eus-large                  [EU  ] DEV_ind=73.2/81.2/71.8  DEV_ss=73.0/90.3/75.8
+  xlmr-large-xnli-pooled             [ALL4] DEV_ind=78.2/87.0/79.8  DEV_ss=79.1/92.9/83.8
+  bge-m3-pooled                      [ALL4] DEV_ind=77.1/86.1/77.4  DEV_ss=76.9/91.2/80.6
+  qwen-qlora-pooled                  [EN  ] DEV_ind=84.8/84.8/83.4  DEV_ss=86.9/93.5/90.3
+  qwen-qlora-pooled                  [ES  ] DEV_ind=82.2/84.5/80.5  DEV_ss=83.4/93.1/86.3
+  qwen-qlora-pooled                  [EU  ] DEV_ind=67.5/76.5/66.1  DEV_ss=68.4/85.2/71.8
+  enpivot-qwen-qlora                 [ALL4] DEV_ind=79.1/82.4/76.9  DEV_ss=80.4/91.6/82.9
+  v4-deberta-large-nli-mtv3          [ALL4] DEV_ind=79.2/84.5/77.9  DEV_ss=78.5/88.9/80.4
+  v4-deberta-large-tasksource-mtv3   [ALL4] DEV_ind=78.2/85.7/77.8  DEV_ss=78.3/89.8/80.2
+  v4-distill-deberta-large-mtv3      [ALL4] DEV_ind=78.9/87.9/80.3  DEV_ss=78.9/90.1/81.6
+  v4-distill-mdeberta-xnli-native    [ALL4] DEV_ind=78.6/85.0/78.5  DEV_ss=79.0/88.9/81.6
+  v4-distill-roberta-large-mtv3      [ALL4] DEV_ind=78.4/87.0/79.7  DEV_ss=78.7/90.9/82.4
+  v4-distill-xlmr-large-native       [ALL4] DEV_ind=78.2/85.7/78.9  DEV_ss=78.5/89.5/81.4
+  v4-latxa-8b-eu                     [EU  ] DEV_ind=81.5/81.6/78.3  DEV_ss=83.5/91.0/85.6
+  v4-latxa-8b-multi                  [ALL4] DEV_ind=83.8/85.6/82.3  DEV_ss=83.7/91.4/85.8
+  v4-qwen25-14b-enpivot-mtv3         [ALL4] DEV_ind=79.7/85.2/78.9  DEV_ss=79.5/90.4/81.8
+  v4-qwen25-14b-native               [ALL4] DEV_ind=81.5/83.5/79.6  DEV_ss=82.4/90.1/84.5
+
+=== V4 ENSEMBLE / STACKING STRATEGIES (4-track avg; global winner=v4_oof_meta_blend_sym_cal) ===
+  v4_uniform                 OOF_sel=85.88 OOF_ind=84.80/86.96 | DEV_ind=83.35/89.82/84.81 | DEV_ss=83.19/92.10/86.51
+  v4_oof_meta_stack          OOF_sel=86.60 OOF_ind=85.53/87.67 | DEV_ind=84.52/90.18/86.33 | DEV_ss=84.30/93.71/88.42
+  v4_oof_meta_sym            OOF_sel=86.98 OOF_ind=85.18/88.77 | DEV_ind=84.07/92.28/87.91 | DEV_ss=84.58/95.88/90.39
+  v4_oof_meta_sym_bal        OOF_sel=86.48 OOF_ind=85.47/87.49 | DEV_ind=84.00/89.83/85.80 | DEV_ss=84.58/93.53/88.27
+  v4_oof_two_stage_sym       OOF_sel=86.88 OOF_ind=85.17/88.59 | DEV_ind=84.17/91.68/87.29 | DEV_ss=84.24/95.34/89.86
+  v4_oof_meta_blend_sym      OOF_sel=86.72 OOF_ind=85.29/88.15 | DEV_ind=84.19/90.81/86.63 | DEV_ss=84.38/94.77/89.34
+  v4_oof_meta_sym_cal        OOF_sel=86.63 OOF_ind=85.00/88.27 | DEV_ind=83.60/91.68/87.32 | DEV_ss=83.96/95.22/89.68
+  v4_oof_meta_blend_sym_cal  OOF_sel=86.98 OOF_ind=85.34/88.63 | DEV_ind=83.50/91.58/86.94 | DEV_ss=83.67/95.07/89.17
+  v4_pertrack_winner         OOF_sel=87.15 OOF_ind=85.42/88.88 | DEV_ind=83.79/91.67/87.39 | DEV_ss=84.26/95.52/89.98
+  v4_winner                  OOF_sel=86.98 OOF_ind=85.34/88.63 | DEV_ind=83.50/91.58/86.94 | DEV_ss=83.67/95.07/89.17
+
+=== TARGET GAP SUMMARY (vs v3 & clean Top-3 goal) ===
+  INDEP    : 83.50 / 91.58 / 86.94 | vs v3 (+1.42 F1, +0.61 Hard) | gap to Top-3 (87.5/91.5): -4.00 F1, -4.56 Hard
+  SELFSWAP : 83.67 / 95.07 / 89.17 | vs v3 (+0.76 F1, +0.06 Hard) | gap to Top-3 (87.5/91.5): -3.83 F1, -2.33 Hard
+Saved D:\SemEval\repo\results\v4_local_live_summary.json and D:\SemEval\repo\results\v4_local_live_best.json
+=== EXIT 0 ===

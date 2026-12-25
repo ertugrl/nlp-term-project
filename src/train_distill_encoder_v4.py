@@ -69,6 +69,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--warmup", type=float, default=0.1)
     p.add_argument("--wd", type=float, default=0.01)
     p.add_argument("--precision", choices=["bf16", "fp16", "fp32"], default="bf16")
+    p.add_argument("--grad_ckpt", action="store_true")
+    p.add_argument("--freeze_embeddings", action="store_true")
     p.add_argument("--aug_neg_weight", type=float, default=0.35)
     p.add_argument("--cons_lambda", type=float, default=0.25)
     p.add_argument("--cons_warmup_epochs", type=int, default=1)
@@ -184,6 +186,12 @@ def main() -> None:
         torch_dtype=torch.float32,
     ).to(device)
     model.config.use_cache = False
+    if args.freeze_embeddings:
+        emb = model.get_input_embeddings()
+        if emb is not None:
+            emb.weight.requires_grad_(False)
+    if args.grad_ckpt and hasattr(model, "gradient_checkpointing_enable"):
+        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
 
     rng = random.Random(args.seed + args.fold * 100)
     all_epoch_batches = [make_macro_batches(fit, args.bs, args.micro_bs, rng) for _ in range(args.epochs)]

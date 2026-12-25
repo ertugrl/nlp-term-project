@@ -4,6 +4,7 @@ __pycache__/
 .DS_Store
 results/runs/_*/
 results/logs/_*
+results/_incomplete/
 report/*.aux
 report/*.log
 report/*.bbl

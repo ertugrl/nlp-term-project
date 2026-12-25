@@ -1,0 +1,57 @@
+{
+  "best_epoch": 2,
+  "best_select_score": 0.8088891255067172,
+  "load_in_4bit": false,
+  "distilled": false,
+  "peak_vram_gb": 17.58,
+  "elapsed_s": 712.2,
+  "fold": 0,
+  "epochs": [
+    {
+      "epoch": 1,
+      "ce": 1.1366330452094024,
+      "kl": 0.0,
+      "cons": 0.05682180423156586,
+      "lora_delta": 0.342492,
+      "val_mean_weighted_f1": 0.7661639045879463,
+      "val_mean_hard_cons": 0.754863813229572,
+      "val_select_score": 0.7605138589087591,
+      "peak_vram_gb": 17.58,
+      "val": {
+        "track3": {
+          "weighted_f1": 0.7661639045879463,
+          "soft_cons": 0.8132295719844358,
+          "hard_cons": 0.754863813229572,
+          "macro_f1": 0.7392153543645612,
+          "accuracy": 0.7717569786535303,
+          "n": 609,
+          "pairs": 257
+        }
+      },
+      "elapsed_s": 217.2
+    },
+    {
+      "epoch": 2,
+      "ce": 0.5424219703894447,
+      "kl": 0.0,
+      "cons": 0.028725683448680105,
+      "lora_delta": 0.367266,
+      "val_mean_weighted_f1": 0.820112881363629,
+      "val_mean_hard_cons": 0.7976653696498055,
+      "val_select_score": 0.8088891255067172,
+      "peak_vram_gb": 17.58,
+      "val": {
+        "track3": {
+          "weighted_f1": 0.820112881363629,
+          "soft_cons": 0.8326848249027238,
+          "hard_cons": 0.7976653696498055,
+          "macro_f1": 0.7951813237695022,
+          "accuracy": 0.819376026272578,
+          "n": 609,
+          "pairs": 257
+        }
+      },
+      "elapsed_s": 433.6
+    }
+  ]
+}

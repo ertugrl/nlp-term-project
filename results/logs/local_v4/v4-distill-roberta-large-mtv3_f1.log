@@ -1,0 +1,19 @@
+
+=== 2026-12-25T03:04:48.144758 CMD: D:\SemEval\repo\.venv\Scripts\python.exe src/train_distill_encoder_v4.py --model ynie/roberta-large-snli_mnli_fever_anli_R1_R2_R3-nli --run_name v4-distill-roberta-large-mtv3_f1 --fold 1 --n_folds 5 --seed 42 --runs_root D:\SemEval\repo\results\runs --models_root D:\SemEval\repo\models --save_model --skip_existing --train_tracks track1 track2 track3 --eval_tracks track1 track2 track3 track4 --epochs 4 --lr 1.5e-05 --bs 32 --micro_bs 8 --max_len 96 --grad_ckpt --cons_lambda 0.35 --teacher_oof_dir D:\SemEval\repo\results\v4_teacher_oof --distill_alpha 0.5 --distill_temp 1.5 --en_pivot --mt_cache D:\SemEval\repo\results\mt_cache\llm_clean_to_en.json --mt_model mtv3-llm ===
+D:\SemEval\repo\.venv\Lib\site-packages\peft\import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.48.3. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+[train_enc_v4] self-distill teacher matched 8448/8448 rows (alpha=0.5, T=1.5)
+Some weights of the model checkpoint at ynie/roberta-large-snli_mnli_fever_anli_R1_R2_R3-nli were not used when initializing RobertaForSequenceClassification: ['roberta.pooler.dense.bias', 'roberta.pooler.dense.weight']
+- This IS expected if you are initializing RobertaForSequenceClassification from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing RobertaForSequenceClassification from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Some weights of RobertaForSequenceClassification were not initialized from the model checkpoint at ynie/roberta-large-snli_mnli_fever_anli_R1_R2_R3-nli and are newly initialized because the shapes did not match:
+- classifier.out_proj.weight: found shape torch.Size([3, 1024]) in the checkpoint and torch.Size([4, 1024]) in the model instantiated
+- classifier.out_proj.bias: found shape torch.Size([3]) in the checkpoint and torch.Size([4]) in the model instantiated
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[train_enc_v4] run=v4-distill-roberta-large-mtv3_f1 fold=1/5 model=ynie/roberta-large-snli_mnli_fever_anli_R1_R2_R3-nli fit=8448 steps=1090 micro_bs=8 bs=32 en_pivot=True distill=True
+{"epoch": 1, "ce": 0.9270636344460467, "kl": 0.6698570685785027, "cons": 0.0, "val_mean_weighted_f1": 0.770241366352083, "val_mean_hard_cons": 0.7795071335927366, "val_select_score": 0.7748742499724097, "peak_vram_gb": 6.64, "elapsed_s": 250.3}
+{"epoch": 2, "ce": 0.5887879043571896, "kl": 0.2891317176148159, "cons": 0.02343868866658577, "val_mean_weighted_f1": 0.8016970956209012, "val_mean_hard_cons": 0.8119325551232167, "val_select_score": 0.806814825372059, "peak_vram_gb": 6.64, "elapsed_s": 504.7}
+{"epoch": 3, "ce": 0.46399466077177653, "kl": 0.228651755177548, "cons": 0.01656642916104754, "val_mean_weighted_f1": 0.796601190595699, "val_mean_hard_cons": 0.8184176394293127, "val_select_score": 0.8075094150125058, "peak_vram_gb": 6.64, "elapsed_s": 757.3}
+{"epoch": 4, "ce": 0.4123568881313334, "kl": 0.18972284147512472, "cons": 0.012770364090041661, "val_mean_weighted_f1": 0.8041486253621812, "val_mean_hard_cons": 0.8158236057068743, "val_select_score": 0.8099861155345278, "peak_vram_gb": 6.64, "elapsed_s": 1010.9}
+done: v4-distill-roberta-large-mtv3_f1 ep=4 dev_ind=78.6/79.3 dev_ss=78.4/81.4 peak=6.64GB 1027.7s
+=== EXIT 0 ===

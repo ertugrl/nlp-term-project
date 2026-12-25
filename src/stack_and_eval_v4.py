@@ -68,7 +68,11 @@ except ImportError:
 
 MT_V3_CACHE = RESULTS / "mt_cache" / "llm_clean_to_en.json"
 
-V4_KNOWN_SCOPES = {"v4-latxa-8b-eu": "track3"}
+V4_KNOWN_SCOPES = {
+    "v4-latxa-8b-eu": "track3",
+    "v4-roberta-bne-es": "track2",
+    "v4-beto-xnli-es": "track2",
+}
 _V4_RUN_RE = re.compile(r"^(v4-.+)_f([0-4])$")
 C_GRID = (0.005, 0.01, 0.03, 0.05, 0.1, 0.3, 1.0)
 REV_PERM_ARR = np.array(REV_PERM, dtype=np.int64)
@@ -325,7 +329,10 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--extra_runs_dir", default=None)
     p.add_argument("--mt_cache", default=None)
     p.add_argument("--max_oof_gap", type=float, default=0.08)
+    p.add_argument("--auto_oof_gap", action="store_true")
+    p.add_argument("--family_mode", choices=["all", "non_distill", "distill_only"], default="all")
     p.add_argument("--export_teacher_oof", default=None)
+    p.add_argument("--teacher_strategy", choices=["best_ss", "winner"], default="best_ss")
     p.add_argument("--out_summary", default=str(RESULTS / "v4_summary.json"))
     p.add_argument("--out_best", default=str(RESULTS / "v4_best_system.json"))
     p.add_argument("--no_bootstrap", action="store_true")
@@ -349,11 +356,15 @@ def main() -> None:
     fmap = stratified_kfold_map(n_splits=5, seed=42)
 
     all_families = discover_v4_families(extra_runs)
+    if args.family_mode == "non_distill":
+        all_families = [f for f in all_families if "distill" not in f[0].lower()]
+    elif args.family_mode == "distill_only":
+        all_families = [f for f in all_families if "distill" in f[0].lower()]
     n_v4_discovered = sum(1 for fn, _, _ in all_families if fn.startswith("v4-"))
     print(
-        f"[stack_v4] discovered={len(all_families)} families ({n_v4_discovered} v4-*) | "
-        f"surface_mt={mt_cache_path.name} ({len(mt_cache)}) | max_oof_gap={args.max_oof_gap} | "
-        f"lightgbm={'yes' if lgb is not None else 'no'}",
+        f"[stack_v4] mode={args.family_mode} discovered={len(all_families)} families ({n_v4_discovered} v4-*) | "
+        f"surface_mt={mt_cache_path.name} ({len(mt_cache)}) | max_oof_gap={args.max_oof_gap} "
+        f"auto_oof_gap={args.auto_oof_gap} | lightgbm={'yes' if lgb is not None else 'no'}",
         flush=True,
     )
 
@@ -458,9 +469,51 @@ def main() -> None:
         all_names = sorted(fdict.keys())
         oof_f1s = {fn: fam_summary[fn]["tracks"][t]["oof_indep"]["weighted_f1"] for fn in all_names}
         best_oof_f1 = max(oof_f1s.values())
-        sel_names = [fn for fn in all_names if (best_oof_f1 - oof_f1s[fn]) <= args.max_oof_gap]
-        if len(sel_names) < 2:
-            sel_names = all_names
+        chosen_gap = args.max_oof_gap
+        if args.auto_oof_gap:
+            best_gap_obj = -1e9
+            best_sel = all_names
+            sw_orig_g = np.ones(len(y_oof), dtype=np.float64)
+            sw_swap_g = np.where(y_oof == NEG, 0.35, 1.0)
+            y_oof_sw_g = REV_PERM_ARR[y_oof]
+            seen_subsets: set[tuple[str, ...]] = set()
+            for gap in (0.03, 0.04, 0.05, 0.06, 0.08, 0.12):
+                cand_sel = [fn for fn in all_names if (best_oof_f1 - oof_f1s[fn]) <= gap]
+                if len(cand_sel) < 3:
+                    continue
+                key_sel = tuple(cand_sel)
+                if key_sel in seen_subsets:
+                    continue
+                seen_subsets.add(key_sel)
+                Xg = build_meta_features_v4([fdict[fn]["oof_lp"] for fn in cand_sel], cand_sel, trows_surf)
+                Xg_sw = build_meta_features_v4([fdict[fn]["oof_slp"] for fn in cand_sel], cand_sel, swap_rows(trows_surf))
+                tmp_lp = np.zeros((len(y_oof), 4), dtype=np.float64)
+                for f in range(5):
+                    tr = folds_arr != f
+                    va = folds_arr == f
+                    Xtr = np.concatenate([Xg[tr], Xg_sw[tr]], axis=0)
+                    ytr = np.concatenate([y_oof[tr], y_oof_sw_g[tr]], axis=0)
+                    wtr = np.concatenate([sw_orig_g[tr], sw_swap_g[tr]], axis=0)
+                    scg = StandardScaler().fit(Xtr)
+                    clfg = LogisticRegression(C=0.05, max_iter=1000)
+                    clfg.fit(scg.transform(Xtr), ytr, sample_weight=wtr)
+                    tmp_lp[va] = log_softmax_np(clfg.decision_function(scg.transform(Xg[va])))
+                ev_g = eval_preds("train", t, trows, decode(trows, tmp_lp, "indep"))
+                obj_g = 0.5 * (ev_g["weighted_f1"] + ev_g["hard_cons"])
+                if obj_g > best_gap_obj:
+                    best_gap_obj = obj_g
+                    chosen_gap = gap
+                    best_sel = cand_sel
+            sel_names = best_sel
+            print(
+                f"[stack_v4] auto_oof_gap[{TRACK_NAMES[t]}]: gap={chosen_gap} OOF_sel={100*best_gap_obj:.2f} "
+                f"n_fams={len(sel_names)}/{len(all_names)} -> {sel_names}",
+                flush=True,
+            )
+        else:
+            sel_names = [fn for fn in all_names if (best_oof_f1 - oof_f1s[fn]) <= args.max_oof_gap]
+            if len(sel_names) < 2:
+                sel_names = all_names
 
         oof_lps = [fdict[fn]["oof_lp"] for fn in sel_names]
         oof_slps = [fdict[fn]["oof_slp"] for fn in sel_names]
@@ -938,8 +991,33 @@ def main() -> None:
     strategies["v4_winner"]["global_oof_scores"] = {k: round(100 * v, 2) for k, v in global_oof_scores.items()}
 
     export_dir = Path(args.export_teacher_oof) if args.export_teacher_oof else None
+    teacher_strategy = global_winner
     if export_dir is not None:
         export_dir.mkdir(parents=True, exist_ok=True)
+        if args.teacher_strategy == "best_ss":
+            ss_oof_scores = {}
+            for sn in cand_list:
+                ts_avail = [t for t in TRACKS if t in strategies[sn]["tracks"]]
+                if ts_avail:
+                    ss_oof_scores[sn] = float(
+                        np.mean(
+                            [
+                                0.5
+                                * (
+                                    strategies[sn]["tracks"][t]["oof_selfswap"]["weighted_f1"]
+                                    + strategies[sn]["tracks"][t]["oof_selfswap"]["hard_cons"]
+                                )
+                                for t in ts_avail
+                            ]
+                        )
+                    )
+            if ss_oof_scores:
+                teacher_strategy = max(ss_oof_scores, key=ss_oof_scores.get)
+            print(
+                f"[stack_v4] teacher_strategy={teacher_strategy} "
+                f"(OOF_ss_scores={ {k: round(100*v, 2) for k, v in ss_oof_scores.items()} })",
+                flush=True,
+            )
 
     for t in TRACKS:
         if t not in strategies[global_winner]["tracks"]:
@@ -954,7 +1032,7 @@ def main() -> None:
         deploy_cfg["tracks"][t] = deploy_candidates[global_winner][t]
 
         if export_dir is not None:
-            w_oof_lp, w_oof_slp = oof_cache[global_winner][t]
+            w_oof_lp, w_oof_slp = oof_cache[teacher_strategy][t]
             lp_ss = log_softmax_np(0.5 * (w_oof_lp + w_oof_slp[:, REV_PERM_ARR]))
             write_logp(export_dir / f"teacher_oof_ss_{t}.csv", trows, lp_ss)
 

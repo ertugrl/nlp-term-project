@@ -1,0 +1,17 @@
+
+=== 2026-12-25T11:54:35.957783 CMD: D:\SemEval\repo\.venv\Scripts\python.exe src/train_distill_encoder_v4.py --model PlanTL-GOB-ES/roberta-large-bne --run_name v4-roberta-bne-es_f0 --fold 0 --n_folds 5 --seed 42 --runs_root D:\SemEval\repo\results\runs --models_root D:\SemEval\repo\models --save_model --skip_existing --train_tracks track2 --eval_tracks track2 --epochs 5 --lr 1.5e-5 --bs 32 --micro_bs 8 --max_len 96 --grad_ckpt --cons_lambda 0.25 --distill_alpha 0.0 ===
+D:\SemEval\repo\.venv\Lib\site-packages\peft\import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.48.3. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+Traceback (most recent call last):
+  File "D:\SemEval\repo\src\train_distill_encoder_v4.py", line 383, in <module>
+    main()
+  File "D:\SemEval\repo\src\train_distill_encoder_v4.py", line 181, in main
+    tok = AutoTokenizer.from_pretrained(args.model)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\SemEval\repo\.venv\Lib\site-packages\transformers\models\auto\tokenization_auto.py", line 953, in from_pretrained
+    return tokenizer_class_fast.from_pretrained(pretrained_model_name_or_path, *inputs, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\SemEval\repo\.venv\Lib\site-packages\transformers\tokenization_utils_base.py", line 2020, in from_pretrained
+    raise EnvironmentError(
+OSError: Can't load tokenizer for 'PlanTL-GOB-ES/roberta-large-bne'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'PlanTL-GOB-ES/roberta-large-bne' is the correct path to a directory containing all relevant files for a RobertaTokenizerFast tokenizer.
+=== EXIT 1 ===

@@ -1,0 +1,40 @@
+{
+  "model": "Recognai/bert-base-spanish-wwm-cased-xnli",
+  "train_tracks": [
+    "track2"
+  ],
+  "eval_tracks": [
+    "track2"
+  ],
+  "run_name": "v4-beto-xnli-es_f2",
+  "fold": 2,
+  "n_folds": 5,
+  "seed": 42,
+  "epochs": 5,
+  "lr": 2e-05,
+  "bs": 32,
+  "micro_bs": 16,
+  "max_len": 96,
+  "warmup": 0.1,
+  "wd": 0.01,
+  "precision": "bf16",
+  "grad_ckpt": false,
+  "freeze_embeddings": false,
+  "aug_neg_weight": 0.35,
+  "cons_lambda": 0.25,
+  "cons_warmup_epochs": 1,
+  "label_smoothing": 0.05,
+  "lang_prefix": false,
+  "en_pivot": false,
+  "mt_cache": "D:\\SemEval\\repo\\results\\mt_cache\\nllb33b_clean_to_en.json",
+  "mt_model": "facebook/nllb-200-3.3B",
+  "mt_track_weight": 0.5,
+  "teacher_oof_dir": null,
+  "distill_alpha": 0.0,
+  "distill_temp": 1.5,
+  "eval_bs": 128,
+  "runs_root": "D:\\SemEval\\repo\\results\\runs",
+  "models_root": "D:\\SemEval\\repo\\models",
+  "save_model": true,
+  "skip_existing": true
+}

@@ -1,0 +1,19 @@
+
+=== 2026-12-25T08:39:52.815951 CMD: D:\SemEval\repo\.venv\Scripts\python.exe src/train_distill_encoder_v4.py --model joeddav/xlm-roberta-large-xnli --run_name v4-distill-xlmr-large-native_f4 --fold 4 --n_folds 5 --seed 42 --runs_root D:\SemEval\repo\results\runs --models_root D:\SemEval\repo\models --save_model --skip_existing --train_tracks track1 track2 track3 --eval_tracks track1 track2 track3 track4 --epochs 4 --lr 1.5e-05 --bs 32 --micro_bs 8 --max_len 96 --grad_ckpt --cons_lambda 0.35 --teacher_oof_dir D:\SemEval\repo\results\v4_teacher_oof --distill_alpha 0.5 --distill_temp 1.5 ===
+D:\SemEval\repo\.venv\Lib\site-packages\peft\import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.48.3. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+[train_enc_v4] self-distill teacher matched 8448/8448 rows (alpha=0.5, T=1.5)
+Some weights of the model checkpoint at joeddav/xlm-roberta-large-xnli were not used when initializing XLMRobertaForSequenceClassification: ['roberta.pooler.dense.bias', 'roberta.pooler.dense.weight']
+- This IS expected if you are initializing XLMRobertaForSequenceClassification from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing XLMRobertaForSequenceClassification from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Some weights of XLMRobertaForSequenceClassification were not initialized from the model checkpoint at joeddav/xlm-roberta-large-xnli and are newly initialized because the shapes did not match:
+- classifier.out_proj.bias: found shape torch.Size([3]) in the checkpoint and torch.Size([4]) in the model instantiated
+- classifier.out_proj.weight: found shape torch.Size([3, 1024]) in the checkpoint and torch.Size([4, 1024]) in the model instantiated
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[train_enc_v4] run=v4-distill-xlmr-large-native_f4 fold=4/5 model=joeddav/xlm-roberta-large-xnli fit=8448 steps=1056 micro_bs=8 bs=32 en_pivot=False distill=True
+{"epoch": 1, "ce": 0.947310226136875, "kl": 0.6821924863492533, "cons": 0.0, "val_mean_weighted_f1": 0.7832317588279398, "val_mean_hard_cons": 0.7473958333333334, "val_select_score": 0.7653137960806367, "peak_vram_gb": 10.45, "elapsed_s": 918.1}
+{"epoch": 2, "ce": 0.5860978892552807, "kl": 0.23707118961840135, "cons": 0.025603627597857583, "val_mean_weighted_f1": 0.8202562884592531, "val_mean_hard_cons": 0.8515625, "val_select_score": 0.8359093942296265, "peak_vram_gb": 10.45, "elapsed_s": 1840.5}
+{"epoch": 3, "ce": 0.45072365302423184, "kl": 0.17443537675496895, "cons": 0.015069324223132395, "val_mean_weighted_f1": 0.8407259481446019, "val_mean_hard_cons": 0.8580729166666666, "val_select_score": 0.8493994324056342, "peak_vram_gb": 10.45, "elapsed_s": 2764.2}
+{"epoch": 4, "ce": 0.40797041407362983, "kl": 0.1539238445896472, "cons": 0.011844160897398428, "val_mean_weighted_f1": 0.8410418751167201, "val_mean_hard_cons": 0.8567708333333334, "val_select_score": 0.8489063542250268, "peak_vram_gb": 10.45, "elapsed_s": 3694.0}
+done: v4-distill-xlmr-large-native_f4 ep=3 dev_ind=77.4/77.0 dev_ss=78.2/80.7 peak=10.45GB 3718.6s
+=== EXIT 0 ===

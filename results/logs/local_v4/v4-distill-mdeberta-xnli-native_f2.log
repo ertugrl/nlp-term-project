@@ -1,0 +1,16 @@
+
+=== 2026-12-24T21:29:30.171262 CMD: D:\SemEval\repo\.venv\Scripts\python.exe src/train_distill_encoder_v4.py --model MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7 --run_name v4-distill-mdeberta-xnli-native_f2 --fold 2 --n_folds 5 --seed 42 --runs_root D:\SemEval\repo\results\runs --models_root D:\SemEval\repo\models --save_model --skip_existing --train_tracks track1 track2 track3 --eval_tracks track1 track2 track3 track4 --epochs 4 --lr 2e-05 --bs 32 --micro_bs 16 --max_len 96 --grad_ckpt --cons_lambda 0.35 --teacher_oof_dir D:\SemEval\repo\results\v4_teacher_oof --distill_alpha 0.5 --distill_temp 1.5 ===
+D:\SemEval\repo\.venv\Lib\site-packages\peft\import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.48.3. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+[train_enc_v4] self-distill teacher matched 8448/8448 rows (alpha=0.5, T=1.5)
+Some weights of DebertaV2ForSequenceClassification were not initialized from the model checkpoint at MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7 and are newly initialized because the shapes did not match:
+- classifier.bias: found shape torch.Size([3]) in the checkpoint and torch.Size([4]) in the model instantiated
+- classifier.weight: found shape torch.Size([3, 768]) in the checkpoint and torch.Size([4, 768]) in the model instantiated
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[train_enc_v4] run=v4-distill-mdeberta-xnli-native_f2 fold=2/5 model=MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7 fit=8448 steps=1056 micro_bs=16 bs=32 en_pivot=False distill=True
+{"epoch": 1, "ce": 0.975027051161636, "kl": 0.756067091824882, "cons": 0.0, "val_mean_weighted_f1": 0.7865121425951868, "val_mean_hard_cons": 0.7604166666666666, "val_select_score": 0.7734644046309267, "peak_vram_gb": 5.23, "elapsed_s": 118.8}
+{"epoch": 2, "ce": 0.5925846879624508, "kl": 0.2432165934746577, "cons": 0.02339440693895361, "val_mean_weighted_f1": 0.8200203494256059, "val_mean_hard_cons": 0.84765625, "val_select_score": 0.8338382997128029, "peak_vram_gb": 5.23, "elapsed_s": 238.4}
+{"epoch": 3, "ce": 0.47937783347724966, "kl": 0.17639346793293953, "cons": 0.017447940889255595, "val_mean_weighted_f1": 0.8375333693290434, "val_mean_hard_cons": 0.85546875, "val_select_score": 0.8465010596645217, "peak_vram_gb": 5.24, "elapsed_s": 355.7}
+{"epoch": 4, "ce": 0.4292114337228916, "kl": 0.16329910577218415, "cons": 0.014298503003153724, "val_mean_weighted_f1": 0.8447654584880557, "val_mean_hard_cons": 0.859375, "val_select_score": 0.8520702292440279, "peak_vram_gb": 5.24, "elapsed_s": 474.3}
+done: v4-distill-mdeberta-xnli-native_f2 ep=4 dev_ind=78.6/78.5 dev_ss=78.9/81.6 peak=5.24GB 490.4s
+=== EXIT 0 ===
