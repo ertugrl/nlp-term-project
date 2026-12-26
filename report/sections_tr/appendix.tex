@@ -62,21 +62,24 @@ Tablo~\ref{tab:v2_qual}, v2 çok mimarili kodlayıcı topluluğunun (\emph{encod
 \section{Takım Görev Dağılımı}
 \label{app:division}
 
-Tablo~\ref{tab:division}, ara rapordaki dört kişilik görev dağılımını (Üye~1--4 sırası korunarak) tüm v2--v4 kod tabanını, deneyleri ve final rapor bölümlerini kapsayacak biçimde genişletir.
+Tablo~\ref{tab:division}, dört kişilik görev dağılımını (Üye~1--4 sırası korunarak) genel problem çerçevesi, çekirdek modelleme ve deney süreci, istatistiksel doğrulama ve final raporlama ekseninde sunar.
 
 \begin{table*}[t]
 \centering\small
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}p{3.5cm}p{9.2cm}p{2.5cm}@{}}
+\begin{tabular}{@{}p{3.4cm}p{8.6cm}p{3.2cm}@{}}
 \toprule
-Üye & Kapsam & Bölümler \\
+Üye & Kapsam & Bölümler \tabularnewline
 \midrule
-Bekir Okudurlar & Problem formülasyonu, doğal mantık ters-çevirme cebiri, Kural~1 uyumu ve O1/O2 analizi (\emph{indep} vs.\ \emph{self-swap} vs.\ yasak \emph{joint}); ilgili çalışmalar sentezi ve kodlayıcı/tutarlılık kavramsal çerçevesi. & \S2, \S3, Ek~\ref{app:division} \\
-Metin Ertekin Küçük & İteratif v1$\to$v4 mühendislik ve \texttt{fp32}+\texttt{bf16} hassasiyet düzeltmesi; örnek başına \textsc{MT~v1}$\to$\textsc{v3} denetimi ve hattı; açık LLM ince ayarı (\textsc{Qwen2.5-3B} QLoRA düzeltmesi, \textsc{Qwen2.5-14B}, \textsc{Qwen3-14B}, \textsc{Latxa-8B}); CodaBench ZIP paketleme. & \S1, \S4, \S5 (MT/LLM) \\
-Ertuğrul Şahin & Beş katlı \texttt{pair\_id} CV ve dayanıklı Colab/yerel eğitim hatları (30 tamamlanmış Colab + 25 yerel koşu); gruplu ters-çevirme eşdeğişken meta-stacking ve otomatik OOF budama (\emph{two\_stage\_sym}, \emph{meta\_sym}); öğretmen yankısı ayrımı ve \emph{self-swap$\to$indep} öz-damıtma. & \S4, \S5 (Yığma/Dam.), Ek~\ref{app:distill} \\
-Mungunsarnai Tumurkhuu & Kulvar bazlı sonuç sentezi; 5.000 tekrarlı çiftli kümeli bootstrap yorumu; nitel hata analizi (\NO, \EQ$\leftrightarrow$Ent., diller arası etiketleme gözlemleri); CodaBench tablo kıyası, Sınırlılıklar ve Etik. & \S5 (İst./CB), \S6, Sın./Etik, Ek~\ref{app:qual} \\
+Bekir Okudurlar & Genel problem çerçevesi, dört etiketli ve dört kulvarlı görev özeti, üç resmi metrik, CodaBench Kural~1 ve PhrasIS dışlama özeti ve ilgili çalışmalar literatür sentezi. & \raggedright \S2, \S3, Ek~\ref{app:division} \tabularnewline
+\addlinespace[3pt]
+Metin Ertekin Küçük & Çekirdek algoritma ve süreç~(I): O1/O2 analizi ve \emph{indep}/\emph{self-swap}/yasak \emph{joint} formülasyonu; v1$\to$v4 iterasyonu, \texttt{fp32}+\texttt{bf16} hassasiyet düzeltmesi ve \texttt{train} OOF disiplini; örnek başına \textsc{MT~v1}$\to$\textsc{v3} denetimi; QLoRA \textsc{Qwen} düzeltmesi, \textsc{Qwen2.5-14B}, \textsc{Qwen3-14B} ve \textsc{Latxa-8B}; nitel hata analizi ve CodaBench ZIP paketleme. & \raggedright \S1, \S4, \S5 (MT/LLM), Ek~\ref{app:qual} \tabularnewline
+\addlinespace[3pt]
+Ertuğrul Şahin & Çekirdek algoritma ve süreç~(II): çok aileli v4 eğitim hatları (beş katlı \texttt{pair\_id} CV; 30 tamamlanmış Colab + 25 yerel koşu); gruplu ters-çevirme eşdeğişken meta-stacking ve otomatik OOF budama (\emph{two\_stage\_sym}, \emph{meta\_sym}); öğretmen yankısı ayrımı ve \emph{self-swap$\to$indep} öz-damıtma; kulvar bazlı sonuçlar, 5.000 tekrarlı kümeli bootstrap ve CodaBench tablo kıyası. & \raggedright \S4, \S5 (Yığma/Dam./ İst./CB), Ek~\ref{app:distill} \tabularnewline
+\addlinespace[3pt]
+Mungunsarnai Tumurkhuu & Üst düzey sonuç sentezi ve açık model ailelerine genel bakış; genel Sınırlılıklar (Ocak~2027 test yayını, hesaplama sınırı, \NO zorluğu), Etik Değerlendirmeler (açık ağırlık, kamuya açık veri, PhrasIS dışlanması, \texttt{description.txt}) ve proje takvimi. & \raggedright \S6, Sın./Etik \tabularnewline
 \bottomrule
 \end{tabular}
-\caption{Kavramsal/analitik raporlama ile iteratif eğitim ve modelleme hatlarını dengeli biçimde ayıran dört kişilik görev dağılımı.}
+\caption{Çekirdek modelleme, deney ve istatistik hatları ile genel problem çerçevesi, literatür taraması ve raporlamayı ayıran dört kişilik görev dağılımı.}
 \label{tab:division}
 \end{table*}

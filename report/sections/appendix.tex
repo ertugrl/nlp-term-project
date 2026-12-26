@@ -62,21 +62,24 @@ Table~\ref{tab:v2_qual} shows representative dev errors of our v2 multi-architec
 \section{Team Task Division}
 \label{app:division}
 
-Table~\ref{tab:division} extends the interim report's four-member division (Member~1--4 order preserved) to cover the full v2--v4 codebase, experiments, and final report sections.
+Table~\ref{tab:division} records the four-member division of responsibilities (Member~1--4 order preserved) across problem framing, core modeling and experimentation, statistical validation, and final reporting.
 
 \begin{table*}[t]
 \centering\small
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}p{3.5cm}p{9.2cm}p{2.5cm}@{}}
+\begin{tabular}{@{}p{3.4cm}p{8.6cm}p{3.2cm}@{}}
 \toprule
-Member & Scope & Sections \\
+Member & Scope & Sections \tabularnewline
 \midrule
-Bekir Okudurlar & Problem formulation, natural-logic reversal algebra, Rule-1 compliance and O1/O2 analysis (\emph{indep} vs.\ \emph{self-swap} vs.\ disallowed \emph{joint}); related work synthesis and encoder/consistency conceptual framing. & \S2, \S3, App.~\ref{app:division} \\
-Metin Ertekin K\"{u}\c{c}\"{u}k & Iterative v1$\to$v4 engineering and \texttt{fp32}+\texttt{bf16} precision fix; per-instance \textsc{MT~v1}$\to$\textsc{v3} audit and pipeline; open LLM fine-tuning (\textsc{Qwen2.5-3B} QLoRA fix, \textsc{Qwen2.5-14B}, \textsc{Qwen3-14B}, \textsc{Latxa-8B}); CodaBench ZIP packaging. & \S1, \S4, \S5 (MT/LLM) \\
-Ertu\u{g}rul \c{S}ahin & Five-fold \texttt{pair\_id} CV and resilient Colab/local training pipelines (30 complete Colab + 25 local runs); grouped reversal-equivariant meta-stacking and automatic OOF pruning (\emph{two\_stage\_sym}, \emph{meta\_sym}); teacher-echo separation and \emph{self-swap$\to$indep} distillation. & \S4, \S5 (Stack./Dist.), App.~\ref{app:distill} \\
-Mungunsarnai Tumurkhuu & Per-track result synthesis; 5{,}000-resample paired cluster bootstrap interpretation; qualitative error analysis (\NO, \EQ$\leftrightarrow$Ent., cross-lingual annotation quirks); CodaBench snapshot comparison, Limitations and Ethics. & \S5 (Stat./CB), \S6, Lim./Ethics, App.~\ref{app:qual} \\
+Bekir Okudurlar & General problem framing, four-label and four-track task overview, three official metrics, high-level CodaBench Rule~1 and PhrasIS-exclusion summary, and related work literature synthesis. & \raggedright \S2, \S3, App.~\ref{app:division} \tabularnewline
+\addlinespace[3pt]
+Metin Ertekin K\"{u}\c{c}\"{u}k & Core algorithm and pipeline~(I): O1/O2 analysis and \emph{indep}/\emph{self-swap}/disallowed \emph{joint} formulation; v1$\to$v4 iteration, \texttt{fp32}+\texttt{bf16} precision fix, and \texttt{train} OOF discipline; per-instance \textsc{MT~v1}$\to$\textsc{v3} audit; QLoRA \textsc{Qwen} fix, \textsc{Qwen2.5-14B}, \textsc{Qwen3-14B}, and \textsc{Latxa-8B}; qualitative error analysis and CodaBench ZIP packaging. & \raggedright \S1, \S4, \S5 (MT/LLM), App.~\ref{app:qual} \tabularnewline
+\addlinespace[3pt]
+Ertu\u{g}rul \c{S}ahin & Core algorithm and pipeline~(II): multi-family v4 training pipelines (five-fold \texttt{pair\_id} CV; 30 complete Colab + 25 local runs); grouped reversal-equivariant meta-stacking and automatic OOF pruning (\emph{two\_stage\_sym}, \emph{meta\_sym}); teacher-echo separation and \emph{self-swap$\to$indep} distillation; per-track evaluation, 5{,}000-resample cluster bootstrap, and CodaBench snapshot comparison. & \raggedright \S4, \S5 (Stack./Dist./ Stat./CB), App.~\ref{app:distill} \tabularnewline
+\addlinespace[3pt]
+Mungunsarnai Tumurkhuu & High-level results synthesis and open-model family overview; general Limitations (January~2027 test release, compute cap, \NO difficulty), Ethical Considerations (open weights, public data, PhrasIS exclusion, \texttt{description.txt}), and project timeline. & \raggedright \S6, Lim./Ethics \tabularnewline
 \bottomrule
 \end{tabular}
-\caption{Balanced four-member task division separating conceptual/analytical reporting from iterative training and modeling pipelines.}
+\caption{Four-member task division separating core modeling, experimentation, and statistical pipelines from general problem framing, literature review, and reporting.}
 \label{tab:division}
 \end{table*}
