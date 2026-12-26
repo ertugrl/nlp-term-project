@@ -58,3 +58,25 @@ Table~\ref{tab:v2_qual} shows representative dev errors of our v2 multi-architec
 \item \textbf{Submission pipeline:} \texttt{src/predict\_submission\_v3.py} reads only \texttt{instance\_id,\allowbreak text1\_lang,\allowbreak text2\_lang,\allowbreak text1,\allowbreak text2}, runs strictly per-instance NLLB caching, evaluates all 50 checkpoints sequentially, applies \emph{v3\_oof\_meta\_sym}, validates against official \texttt{validation.py}, and emits a flat CodaBench ZIP with \texttt{description.txt} for \texttt{--phase final}. Both dev ZIPs (\texttt{submission\_v3\_dev\_indep.zip} and \texttt{submission\_v3\_dev\_selfswap.zip}) passed official validation with 99.88\% (\emph{indep}) and 99.85\% (\emph{self-swap}) row-by-row identity across all 50 checkpoints (remaining diffs are borderline \texttt{bf16}/4-bit batch-size ties only).
 \item \textbf{v4 Colab + local final run:} 30 complete 5-fold v4 runs (6 families) used in the ensemble on Colab \texttt{A100-SXM4-40GB} (Python~3.13, \texttt{transformers$\ge$4.51.3}, LoRA $r=32/\alpha=64$, \texttt{bf16} for \textsc{Latxa-8B}, 4-bit NF4 for \textsc{Qwen2.5-14B}) with MT~v3 (\texttt{llm\_clean\_to\_en.json}) and MT~v2 backup (\texttt{nllb33b\_clean\_to\_en.json}), plus 3 partial excluded \textsc{Qwen3-14B} folds (\texttt{results/\_incomplete/}; \texttt{enable\_thinking=False}), and 25 complete local 8\,GB runs (four 5-fold distilled encoders + 5-fold \texttt{v4-beto-xnli-es}, auto-pruned on ES). Final submission script: \texttt{src/predict\_submission\_v4.py} (Rule~6 metadata declared in \texttt{description.txt}).
 \end{itemize}
+
+\section{Team Task Division}
+\label{app:division}
+
+Table~\ref{tab:division} extends the interim report's four-member division (Member~1--4 order preserved) to cover the full v2--v4 codebase, experiments, and final report sections.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{3.5cm}p{9.2cm}p{2.5cm}@{}}
+\toprule
+Member & Code / Analysis / Expanded v2--v4 Contributions & Sections \\
+\midrule
+Metin Ertekin K\"{u}\c{c}\"{u}k & Rule-1 compliance audit, official scorer and CodaBench ZIP pipeline (\texttt{predict\_submission\_v3/v4.py}, snapshot archive); qualitative error analysis (EN/ES/EU/Mixed); open LLM track (0-shot, \textsc{Qwen2.5-3B} QLoRA head/gradient fix, Colab \textsc{Qwen2.5-14B} and \textsc{Qwen3-14B}). & \S1, \S5 (LLM), App.~\ref{app:division} \\
+Ertu\u{g}rul \c{S}ahin & Five-fold resilient training and Colab autopilot pipelines (\texttt{run\_pipeline\_v3.py}, \texttt{run\_v4\_autopilot.py}, \texttt{fp32}+\texttt{bf16} fix); \emph{indep}/\emph{self-swap} decoding separation; grouped reversal-equivariant meta-stacking and automatic OOF pruning (\emph{two\_stage\_sym}, \emph{meta\_sym}). & \S4, \S6, App.~\ref{app:division} \\
+Bekir Okudurlar & Multi-architecture encoder families (\textsc{mDeBERTa}, \textsc{DeBERTa-v3-large}, \textsc{RoBERTa-large}, \textsc{XLM-R-large}, \textsc{BGE-M3}, \textsc{RoBERTa-eus}, \textsc{BETO}); consistency-loss tuning ($\lambda$, JS warm-up, aux heads, LLRD); \emph{self-swap$\to$indep} distillation and teacher-echo separation. & \S3, \S5 (Enc./Dist.), App.~\ref{app:distill} \\
+Mungunsarnai Tumurkhuu & Data artifacts (O1/O2), stratified 5-fold \texttt{pair\_id} split, reversed-\NO augmentation, and \NO analysis; cross-lingual transfer and per-instance \textsc{MT~v1}$\to$\textsc{v3} evolution plus \textsc{Latxa-8B-eu}/\textsc{multi}; 5{,}000-resample paired cluster bootstrap. & \S2, \S5 (MT/Boot.), Lim./Ethics \\
+\bottomrule
+\end{tabular}
+\caption{Balanced four-member task division continuing the Member~1--4 order from the interim report across v2--v4.}
+\label{tab:division}
+\end{table*}
