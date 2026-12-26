@@ -69,14 +69,14 @@ Tablo~\ref{tab:division}, ara rapordaki dört kişilik görev dağılımını (�
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}p{3.5cm}p{9.2cm}p{2.5cm}@{}}
 \toprule
-Üye & Kod / Analiz / Genişletilmiş v2--v4 Katkıları & Bölümler \\
+Üye & Kapsam & Bölümler \\
 \midrule
-Metin Ertekin Küçük & Kural~1 uyumluluk denetimi, resmi puanlayıcı ve CodaBench ZIP hattı (\texttt{predict\_submission\_v3/v4.py}, tablo arşivi); nitel hata analizi (EN/ES/EU/Karma); açık LLM hattı (0-shot, \textsc{Qwen2.5-3B} QLoRA başlık/gradyan düzeltmesi, Colab \textsc{Qwen2.5-14B} ve \textsc{Qwen3-14B}). & \S1, \S5 (LLM), Ek~\ref{app:division} \\
-Ertuğrul Şahin & Beş katlı dayanıklı eğitim ve Colab otopilot hatları (\texttt{run\_pipeline\_v3.py}, \texttt{run\_v4\_autopilot.py}, \texttt{fp32}+\texttt{bf16} düzeltmesi); \emph{indep}/\emph{self-swap} ayrımı; gruplu ters-çevirme eşdeğişken meta-stacking ve otomatik OOF budama (\emph{two\_stage\_sym}, \emph{meta\_sym}). & \S4, \S6, Ek~\ref{app:division} \\
-Bekir Okudurlar & Çok mimarili kodlayıcı aileleri (\textsc{mDeBERTa}, \textsc{DeBERTa-v3-large}, \textsc{RoBERTa-large}, \textsc{XLM-R-large}, \textsc{BGE-M3}, \textsc{RoBERTa-eus}, \textsc{BETO}); tutarlılık kaybı taraması ($\lambda$, JS ısınma, yardımcı başlıklar, LLRD); \emph{self-swap$\to$indep} öz-damıtma ve öğretmen yankısı ayrımı. & \S3, \S5 (Kodl./Dam.), Ek~\ref{app:distill} \\
-Mungunsarnai Tumurkhuu & Veri artıkları (O1/O2), tabakalı 5-kat \texttt{pair\_id} bölümü, ters-\NO artırması ve \NO analizi; diller arası aktarım ve örnek başına \textsc{MT~v1}$\to$\textsc{v3} evrimi ile \textsc{Latxa-8B-eu}/\textsc{multi}; 5.000 tekrarlı çiftli kümeli bootstrap. & \S2, \S5 (MT/Boot.), Sın./Etik \\
+Bekir Okudurlar & Problem formülasyonu, doğal mantık ters-çevirme cebiri, Kural~1 uyumu ve O1/O2 analizi (\emph{indep} vs.\ \emph{self-swap} vs.\ yasak \emph{joint}); ilgili çalışmalar sentezi ve kodlayıcı/tutarlılık kavramsal çerçevesi. & \S2, \S3, Ek~\ref{app:division} \\
+Metin Ertekin Küçük & İteratif v1$\to$v4 mühendislik ve \texttt{fp32}+\texttt{bf16} hassasiyet düzeltmesi; örnek başına \textsc{MT~v1}$\to$\textsc{v3} denetimi ve hattı; açık LLM ince ayarı (\textsc{Qwen2.5-3B} QLoRA düzeltmesi, \textsc{Qwen2.5-14B}, \textsc{Qwen3-14B}, \textsc{Latxa-8B}); CodaBench ZIP paketleme. & \S1, \S4, \S5 (MT/LLM) \\
+Ertuğrul Şahin & Beş katlı \texttt{pair\_id} CV ve dayanıklı Colab/yerel eğitim hatları (30 tamamlanmış Colab + 25 yerel koşu); gruplu ters-çevirme eşdeğişken meta-stacking ve otomatik OOF budama (\emph{two\_stage\_sym}, \emph{meta\_sym}); öğretmen yankısı ayrımı ve \emph{self-swap$\to$indep} öz-damıtma. & \S4, \S5 (Yığma/Dam.), Ek~\ref{app:distill} \\
+Mungunsarnai Tumurkhuu & Kulvar bazlı sonuç sentezi; 5.000 tekrarlı çiftli kümeli bootstrap yorumu; nitel hata analizi (\NO, \EQ$\leftrightarrow$Ent., diller arası etiketleme gözlemleri); CodaBench tablo kıyası, Sınırlılıklar ve Etik. & \S5 (İst./CB), \S6, Sın./Etik, Ek~\ref{app:qual} \\
 \bottomrule
 \end{tabular}
-\caption{Ara rapordaki Üye~1--4 sırasını koruyarak v2--v4 çalışmalarını kapsayan dengeli dört kişilik görev dağılımı.}
+\caption{Kavramsal/analitik raporlama ile iteratif eğitim ve modelleme hatlarını dengeli biçimde ayıran dört kişilik görev dağılımı.}
 \label{tab:division}
 \end{table*}

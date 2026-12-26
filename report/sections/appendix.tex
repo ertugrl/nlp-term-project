@@ -69,14 +69,14 @@ Table~\ref{tab:division} extends the interim report's four-member division (Memb
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}p{3.5cm}p{9.2cm}p{2.5cm}@{}}
 \toprule
-Member & Code / Analysis / Expanded v2--v4 Contributions & Sections \\
+Member & Scope & Sections \\
 \midrule
-Metin Ertekin K\"{u}\c{c}\"{u}k & Rule-1 compliance audit, official scorer and CodaBench ZIP pipeline (\texttt{predict\_submission\_v3/v4.py}, snapshot archive); qualitative error analysis (EN/ES/EU/Mixed); open LLM track (0-shot, \textsc{Qwen2.5-3B} QLoRA head/gradient fix, Colab \textsc{Qwen2.5-14B} and \textsc{Qwen3-14B}). & \S1, \S5 (LLM), App.~\ref{app:division} \\
-Ertu\u{g}rul \c{S}ahin & Five-fold resilient training and Colab autopilot pipelines (\texttt{run\_pipeline\_v3.py}, \texttt{run\_v4\_autopilot.py}, \texttt{fp32}+\texttt{bf16} fix); \emph{indep}/\emph{self-swap} decoding separation; grouped reversal-equivariant meta-stacking and automatic OOF pruning (\emph{two\_stage\_sym}, \emph{meta\_sym}). & \S4, \S6, App.~\ref{app:division} \\
-Bekir Okudurlar & Multi-architecture encoder families (\textsc{mDeBERTa}, \textsc{DeBERTa-v3-large}, \textsc{RoBERTa-large}, \textsc{XLM-R-large}, \textsc{BGE-M3}, \textsc{RoBERTa-eus}, \textsc{BETO}); consistency-loss tuning ($\lambda$, JS warm-up, aux heads, LLRD); \emph{self-swap$\to$indep} distillation and teacher-echo separation. & \S3, \S5 (Enc./Dist.), App.~\ref{app:distill} \\
-Mungunsarnai Tumurkhuu & Data artifacts (O1/O2), stratified 5-fold \texttt{pair\_id} split, reversed-\NO augmentation, and \NO analysis; cross-lingual transfer and per-instance \textsc{MT~v1}$\to$\textsc{v3} evolution plus \textsc{Latxa-8B-eu}/\textsc{multi}; 5{,}000-resample paired cluster bootstrap. & \S2, \S5 (MT/Boot.), Lim./Ethics \\
+Bekir Okudurlar & Problem formulation, natural-logic reversal algebra, Rule-1 compliance and O1/O2 analysis (\emph{indep} vs.\ \emph{self-swap} vs.\ disallowed \emph{joint}); related work synthesis and encoder/consistency conceptual framing. & \S2, \S3, App.~\ref{app:division} \\
+Metin Ertekin K\"{u}\c{c}\"{u}k & Iterative v1$\to$v4 engineering and \texttt{fp32}+\texttt{bf16} precision fix; per-instance \textsc{MT~v1}$\to$\textsc{v3} audit and pipeline; open LLM fine-tuning (\textsc{Qwen2.5-3B} QLoRA fix, \textsc{Qwen2.5-14B}, \textsc{Qwen3-14B}, \textsc{Latxa-8B}); CodaBench ZIP packaging. & \S1, \S4, \S5 (MT/LLM) \\
+Ertu\u{g}rul \c{S}ahin & Five-fold \texttt{pair\_id} CV and resilient Colab/local training pipelines (30 complete Colab + 25 local runs); grouped reversal-equivariant meta-stacking and automatic OOF pruning (\emph{two\_stage\_sym}, \emph{meta\_sym}); teacher-echo separation and \emph{self-swap$\to$indep} distillation. & \S4, \S5 (Stack./Dist.), App.~\ref{app:distill} \\
+Mungunsarnai Tumurkhuu & Per-track result synthesis; 5{,}000-resample paired cluster bootstrap interpretation; qualitative error analysis (\NO, \EQ$\leftrightarrow$Ent., cross-lingual annotation quirks); CodaBench snapshot comparison, Limitations and Ethics. & \S5 (Stat./CB), \S6, Lim./Ethics, App.~\ref{app:qual} \\
 \bottomrule
 \end{tabular}
-\caption{Balanced four-member task division continuing the Member~1--4 order from the interim report across v2--v4.}
+\caption{Balanced four-member task division separating conceptual/analytical reporting from iterative training and modeling pipelines.}
 \label{tab:division}
 \end{table*}
